@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ders Notu → İnteraktif Sınav Motoru (Tek .HTML)</title>
+<style>
+  :root {
+    --bg: #F5EFE2;
+    --paper: #FBF7EE;
+    --ink: #1E1C1A;
+    --navy: #14213D;
+    --navy-soft: #2E4068;
+    --terracotta: #CF5F2E;
+    --green: #1B784E;
+    --green-soft: #E6F5EE;
+    --red: #B8312A;
+    --red-soft: #FDF2F2;
+    --blue: #2563C8;
+    --blue-soft: #EEF4FC;
+    --gold: #FFD166;
+    --border: rgba(30, 28, 26, 0.16);
+    --shadow: 0 12px 28px rgba(20, 33, 61, 0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255, 209, 102, 0.24), transparent 36%),
+      radial-gradient(circle at 88% 18%, rgba(27, 120, 78, 0.11), transparent 34%);
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 18px 16px 56px; }
+
+  /* TOP BAR */
+  .topbar {
+    background: linear-gradient(135deg, #14213D 0%, #233459 100%);
+    color: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    padding: 20px 22px;
+    box-shadow: 0 14px 32px rgba(20, 33, 61, 0.22);
+    margin-bottom: 18px;
+  }
+  .top-row {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 12px;
+  }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255, 209, 102, 0.15);
+    border: 1.5px solid var(--gold); color: var(--gold);
+    font-size: 12px; font-weight: 800; letter-spacing: 0.05em;
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .topbar h1 { font-size: clamp(22px, 4vw, 32px); font-weight: 900; line-height: 1.15; }
+  .topbar h1 span { color: var(--gold); }
+  .topbar p { font-size: 14px; color: rgba(251, 247, 238, 0.85); margin-top: 6px; }
+
+  /* DECK SELECTOR */
+  .decks {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+  }
+  .deck-btn {
+    background: rgba(251, 247, 238, 0.12);
+    color: var(--paper);
+    border: 2px solid rgba(251, 247, 238, 0.28);
+    padding: 8px 14px; border-radius: 12px;
+    font-size: 13.5px; font-weight: 800; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .deck-btn:hover { background: rgba(251, 247, 238, 0.22); }
+  .deck-btn.active {
+    background: var(--gold); color: var(--navy);
+    border-color: var(--ink); box-shadow: 0 3px 0 var(--ink);
+  }
+
+  /* MODE TABS */
+  .modes {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-bottom: 18px;
+  }
+  .mode-btn {
+    background: var(--paper); color: var(--navy-soft);
+    border: 2.5px solid var(--ink); border-radius: 15px;
+    padding: 12px 10px; font-size: 14px; font-weight: 900;
+    cursor: pointer; transition: all 0.15s ease;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .mode-btn:hover { transform: translateY(-2px); }
+  .mode-btn.active {
+    background: var(--navy); color: var(--gold);
+    box-shadow: 0 5px 0 var(--ink);
+  }
+
+  /* PANEL */
+  .panel {
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .hidden { display: none !important; }
+
+  /* PROGRESS BAR */
+  .prog-row {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    font-size: 13.5px; font-weight: 800; color: var(--navy);
+  }
+  .prog-track {
+    width: 100%; height: 12px; background: #E7DFCE;
+    border-radius: 999px; overflow: hidden; border: 1.5px solid var(--ink);
+    margin-bottom: 18px;
+  }
+  .prog-fill {
+    height: 100%; width: 0%; background: var(--green);
+    transition: width 0.3s ease;
+  }
+
+  /* 3D FLASHCARD */
+  .fc-stage { perspective: 1100px; margin-bottom: 16px; }
+  .fc-card {
+    position: relative; width: 100%; min-height: 270px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.22, 1.15, .36, 1);
+    cursor: pointer;
+  }
+  .fc-card.flipped { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    border-radius: 18px; border: 3px solid var(--ink);
+    padding: 26px 24px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    gap: 12px;
+  }
+  .fc-front {
+    background: linear-gradient(155deg, #FFFFFF 0%, #FBF3E0 100%);
+  }
+  .fc-back {
+    background: linear-gradient(155deg, #E6F5EE 0%, #FBF7EE 100%);
+    transform: rotateY(180deg);
+    border-color: var(--green);
+  }
+  .fc-tag {
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.06em;
+    padding: 4px 12px; border-radius: 999px;
+    background: var(--navy); color: var(--gold);
+  }
+  .fc-back .fc-tag { background: var(--green); color: var(--paper); }
+  .fc-q { font-size: clamp(19px, 3vw, 24px); font-weight: 900; color: var(--navy); line-height: 1.3; }
+  .fc-a { font-size: clamp(16px, 2.5vw, 19px); font-weight: 800; color: var(--green); }
+  .fc-exp { font-size: 14px; color: var(--navy-soft); max-width: 640px; }
+  .fc-hint { font-size: 12px; font-weight: 700; color: #7C7365; margin-top: 6px; }
+
+  .fc-controls {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    font-weight: 800; font-size: 14px; padding: 11px 18px;
+    border-radius: 12px; border: 2px solid var(--ink); cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-navy { background: var(--navy); color: var(--paper); }
+  .btn-gold { background: var(--gold); color: var(--navy); box-shadow: 0 3px 0 var(--ink); }
+  .btn-green { background: var(--green); color: var(--paper); }
+  .btn-terra { background: var(--terracotta); color: var(--paper); }
+  .btn-paper { background: #FFFFFF; color: var(--navy); }
+
+  /* EXAM MODE */
+  .timer-pill {
+    background: var(--navy); color: var(--gold);
+    font-family: Consolas, monospace; font-size: 15px; font-weight: 900;
+    padding: 5px 14px; border-radius: 999px; border: 2px solid var(--ink);
+  }
+  .exam-q {
+    font-size: clamp(18px, 2.8vw, 22px); font-weight: 900;
+    color: var(--navy); margin-bottom: 16px; line-height: 1.35;
+  }
+  .opts { display: grid; gap: 10px; margin-bottom: 16px; }
+  .opt-btn {
+    text-align: left; background: #FFFFFF; color: var(--navy);
+    border: 2.5px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s ease;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--navy); background: var(--blue-soft); }
+  .opt-letter {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+    background: #EFE7D6; color: var(--navy); font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .opt-btn.correct .opt-letter { background: var(--green); color: #FFF; }
+  .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+  .opt-btn.wrong .opt-letter { background: var(--red); color: #FFF; }
+
+  .feedback-box {
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+    border: 2px solid var(--green); background: var(--green-soft);
+    font-size: 14px; color: var(--navy);
+  }
+  .feedback-box.bad { border-color: var(--red); background: var(--red-soft); }
+  .feedback-box strong { display: block; margin-bottom: 4px; font-size: 15px; }
+
+  /* SCORE REPORT */
+  .report-box { text-align: center; padding: 14px 6px; }
+  .score-big {
+    font-size: 56px; font-weight: 900; color: var(--navy);
+    line-height: 1; margin: 10px 0;
+  }
+  .weak-list {
+    text-align: left; margin: 18px 0; display: grid; gap: 8px;
+  }
+  .weak-item {
+    background: var(--red-soft); border: 1.5px solid var(--red);
+    border-radius: 12px; padding: 10px 14px; font-size: 13.5px;
+  }
+
+  /* CUSTOM BUILDER */
+  .builder-grid { display: grid; gap: 14px; }
+  .prompt-mini {
+    background: #151E33; color: #F4EFE4;
+    font-family: Consolas, monospace; font-size: 12.5px;
+    padding: 14px; border-radius: 12px; border: 2px solid var(--ink);
+    white-space: pre-wrap; word-break: break-word; line-height: 1.5;
+  }
+  textarea, input[type="text"] {
+    width: 100%; font-family: inherit; font-size: 14px;
+    padding: 12px 14px; border-radius: 12px;
+    border: 2px solid var(--ink); background: #FFFFFF; color: var(--ink);
+  }
+  textarea { min-height: 150px; font-family: Consolas, monospace; font-size: 13px; }
+  .helper-note { font-size: 13px; color: var(--navy-soft); }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: var(--navy); color: var(--gold);
+    font-weight: 800; font-size: 14px; padding: 11px 22px;
+    border-radius: 999px; border: 2px solid var(--gold);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+    transition: transform 0.25s cubic-bezier(.2,.9,.3,1.2); z-index: 99;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 640px) {
+    .modes { grid-template-columns: 1fr; }
+    .fc-card { min-height: 300px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="top-row">
+      <span class="brand-pill">📝 BÖLÜM 04 · TEK .HTML SINAV MOTORU</span>
+      <span class="brand-pill" id="stats-pill">0 / 0 Kavram Tamamlandı</span>
+    </div>
+    <h1>Ders Notunu <span>Sınav Uygulamasına</span> Çevir</h1>
+    <p>120 sayfa PDF ezberlemek yok: aktif tekrar kartları, yanlış şıkları açıklayan süreli vize simülatörü ve kendi notunu yapıştırma aracı — %100 internetsiz çalışır.</p>
+
+    <div class="decks" id="deck-bar"></div>
+  </header>
+
+  <nav class="modes">
+    <button class="mode-btn active" data-mode="flashcards">🃏 Aktif Tekrar Kartları</button>
+    <button class="mode-btn" data-mode="exam">⏱️ Süreli Vize Simülatörü</button>
+    <button class="mode-btn" data-mode="builder">➕ Kendi Ders Notunu Ekle</button>
+  </nav>
+
+  <!-- MODE 1: FLASHCARDS -->
+  <section class="panel" id="mode-flashcards">
+    <div class="prog-row">
+      <span id="fc-counter">Kart 1 / 6</span>
+      <span id="fc-mastery">Öğrenilen: 0</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="fc-bar"></div></div>
+
+    <div class="fc-stage">
+      <div class="fc-card" id="fc-card">
+        <div class="fc-face fc-front">
+          <span class="fc-tag" id="fc-topic">KAVRAM</span>
+          <div class="fc-q" id="fc-q">Soru yükleniyor...</div>
+          <div class="fc-hint">👆 Cevabı görmek için karta tıkla (veya Boşluk tuşuna bas)</div>
+        </div>
+        <div class="fc-face fc-back">
+          <span class="fc-tag">✓ DOĞRU CEVAP &amp; AÇIKLAMA</span>
+          <div class="fc-a" id="fc-a">Cevap</div>
+          <div class="fc-exp" id="fc-exp">Açıklama</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-controls">
+      <button class="btn btn-paper" id="fc-prev">← Önceki</button>
+      <button class="btn btn-terra" id="fc-again">↻ Tekrar Et</button>
+      <button class="btn btn-green" id="fc-know">✓ Biliyorum</button>
+      <button class="btn btn-navy" id="fc-next">Sonraki →</button>
+    </div>
+  </section>
+
+  <!-- MODE 2: EXAM SIMULATOR -->
+  <section class="panel hidden" id="mode-exam">
+    <div id="exam-active">
+      <div class="prog-row">
+        <span id="ex-counter">Soru 1 / 6</span>
+        <span class="timer-pill" id="ex-timer">⏱ 03:00</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="ex-bar"></div></div>
+
+      <div class="exam-q" id="ex-q">Soru...</div>
+      <div class="opts" id="ex-opts"></div>
+      <div class="feedback-box hidden" id="ex-fb"></div>
+
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-paper" id="ex-restart">↻ Sınavı Baştan Başlat</button>
+        <button class="btn btn-gold hidden" id="ex-next">Sonraki Soru →</button>
+      </div>
+    </div>
+
+    <div id="exam-report" class="report-box hidden">
+      <span class="fc-tag">SINAV KARNESİ</span>
+      <div class="score-big" id="rep-score">%85</div>
+      <p id="rep-summary" style="font-weight:700; color:var(--navy-soft);"></p>
+      <div class="weak-list" id="rep-weak"></div>
+      <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button class="btn btn-terra hidden" id="rep-retry-weak">🎯 Sadece Yanlışlarımı Tekrar Çöz</button>
+        <button class="btn btn-navy" id="rep-retry-all">↻ Tüm Sınavı Tekrar Çöz</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODE 3: CUSTOM BUILDER -->
+  <section class="panel hidden" id="mode-builder">
+    <div class="builder-grid">
+      <div>
+        <h2 style="font-size:19px; color:var(--navy); margin-bottom:6px;">1. PDF Ders Notunu Gemini'ye Ver, Soruları Çıkart</h2>
+        <p class="helper-note" style="margin-bottom:10px;">Aşağıdaki promptu kopyalayıp PDF'inle birlikte Gemini'ye yapıştır; çıktıyı direkt alttaki kutuya aktar!</p>
+        <div class="prompt-mini" id="gemini-prompt">Ekteki ders notu PDF'inden sınavda çıkması en muhtemel 10 kavramı seç.
+Her satırda tam olarak şu formatı kullan (başka yazı ekleme):
+Konu | Soru | Doğru Cevap | Yanlış 1 | Yanlış 2 | Yanlış 3 | Kısa Açıklama</div>
+        <button class="btn btn-gold" id="copy-builder-prompt" style="margin-top:10px;">📋 Gemini PDF Promptunu Kopyala</button>
+      </div>
+
+      <div>
+        <h2 style="font-size:19px; color:var(--navy); margin-bottom:6px;">2. Çıktıyı Buraya Yapıştır &amp; Kendi Dersini Oluştur</h2>
+        <input type="text" id="custom-name" placeholder="Ders adı (örn: Mikroiktisat Vize 1)" style="margin-bottom:10px;">
+        <textarea id="custom-lines" placeholder="Konu | Soru | Doğru Cevap | Yanlış 1 | Yanlış 2 | Yanlış 3 | Kısa Açıklama"></textarea>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+          <button class="btn btn-green" id="save-custom">✓ Dersi Kaydet ve Başla</button>
+          <button class="btn btn-paper" id="load-sample">⚡ Örnek Format Doldur</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast">Bildirim</div>
+
+<script>
+const BUILTIN_DECKS = {
+  iktisat: {
+    name: '📈 İktisada Giriş',
+    items: [
+      { topic: 'Temel Kavramlar', q: 'Bir kaynağı seçerken vazgeçilen en iyi ikinci alternatifin değerine ne ad verilir?', a: 'Fırsat Maliyeti', w: ['Batık Maliyet', 'Marjinal Fayda', 'Sabit Maliyet'], exp: 'Fırsat maliyeti sadece harcanan parayı değil, vazgeçilen en değerli alternatifi (örneğin üniversite okurken çalışıp kazanabileceğin maaşı) ölçer.' },
+      { topic: 'Enflasyon', q: 'Mal ve hizmet üretimi sabitken piyasadaki para arzı hızla artarsa ne olur?', a: 'Fiyatlar genel düzeyi yükselir (Enflasyon)', w: ['Paranın alım gücü artar', 'Deflasyon yaşanır', 'Üretim otomatik ikiye katlanır'], exp: 'Aynı miktardaki ürünü daha fazla para kovaladığı için her bir birim paranın alım gücü düşer ve fiyat etiketleri yükselir.' },
+      { topic: 'Esneklik', q: 'Fiyatı %20 arttığında talep miktarı sadece %2 düşen bir malın (örn. insülin) talebi nasıldır?', a: 'İnelastik (Esnek Değil)', w: ['Tam Esnek', 'Birim Esnek', 'Pozitif Gelir Esnek'], exp: 'Zorunlu ve ikamesi olmayan mallarda fiyat artsa bile tüketici almak zorundadır; bu yüzden talep miktarı çok az değişir.' },
+      { topic: 'Makroekonomi', q: 'Bir ülke sınırları içinde belirli bir dönemde üretilen tüm nihai mal ve hizmetlerin piyasa değerine ne denir?', a: 'GSYH (Gayri Safi Yurtiçi Hasıla)', w: ['TÜFE', 'Cari Denge', 'Bütçe Fazlası'], exp: 'GSYH ülke sınırları içindeki nihai üretimi ölçer; ara mallar çift sayımı önlemek için ayrı ayrı eklenmez.' },
+      { topic: 'Para Politikası', q: 'Merkez Bankası enflasyonu düşürmek için politika faizini artırdığında ilk temel hedefi nedir?', a: 'Kredi talebini ve toplam harcamaları soğutmak', w: ['Piyasaya daha fazla nakit sürmek', 'Döviz talebini artırmak', 'Vergi oranlarını sıfırlamak'], exp: 'Faiz artışı borçlanmayı pahalılaştırır, tasarrufu cazip hale getirir ve aşırı ısınan talebi yavaşlatır.' },
+      { topic: 'Paranın Zaman Değeri', q: 'Bugünkü 10.000 TL neden 1 yıl sonraki 10.000 TL\'den daha değerlidir?', a: 'Bugün yatırıma dönüştürülüp getiri üretebildiği ve enflasyondan korunduğu için', w: ['Banknotların kâğıt kalitesi daha yeni olduğu için', 'Gelecekte vergi olmadığı için', 'Sadece döviz kuru sabit olduğu için'], exp: 'Paranın zaman değeri hem enflasyon aşınmasını hem de bugünkü paranın bileşik getiri üretme fırsatını ifade eder.' }
+    ]
+  },
+  psikoloji: {
+    name: '🧠 Psikolojiye Giriş',
+    items: [
+      { topic: 'Bellek', q: 'Ebbinghaus\'un Unutma Eğrisi\'ne göre yeni öğrenilen bilginin büyük kısmı ne zaman unutulur?', a: 'İlk 24 saat içinde hızla unutulur', w: ['Tam 1 ay sonra aniden silinir', 'Sadece uyurken unutulur', 'Hiç unutulmaz, sadece karışır'], exp: 'Tekrar yapılmazsa ilk gün içinde bilginin yarısından fazlası gider; aralıklı aktif tekrar (flashcard) bu eğriyi kırar.' },
+      { topic: 'Öğrenme', q: 'Pavlov\'un deneyinde köpeğin zil sesini duyunca salya salgılaması hangi öğrenme türüdür?', a: 'Klasik Koşullanma', w: ['Edimsel Koşullanma', 'Sosyal Öğrenme', 'Gizil Öğrenme'], exp: 'Nötr bir uyaran (zil), doğal bir uyaranla (et) eşleştirilerek koşullu tepki (salya) oluşturur.' },
+      { topic: 'Sosyal Psikoloji', q: 'Bir kişinin inancı ile davranışı çeliştiğinde yaşadığı zihinsel rahatsızlığa ne ad verilir?', a: 'Bilişsel Çelişki (Cognitive Dissonance)', w: ['Seçici Algı', 'Halet-i Ruhiye Etkisi', 'Duyusal Uyum'], exp: 'Leon Festinger\'in kuramına göre zihin bu gerginliği azaltmak için ya davranışı değiştirir ya da davranışı haklı çıkaran bahaneler üretir.' },
+      { topic: 'Bellek Kapasitesi', q: 'George Miller\'a göre kısa süreli belleğin ortalama bilgi tutma kapasitesi kaç birimdir?', a: '7 ± 2 birim (kümeleme ile artırılabilir)', w: ['50 ± 5 birim', 'Sadece 1 birim', 'Sınırsız'], exp: 'Telefon numaralarını 3-3-2-2 diye gruplamamızın (chunking) sebebi kısa süreli belleğin 7±2 sınırını aşmaktır.' },
+      { topic: 'Gelişim', q: 'Piaget\'ye göre bir bebeğin örtü altına saklanan oyuncağın hâlâ var olduğunu anlaması nedir?', a: 'Nesne Sürekliliği', w: ['Korunum İlkesi', 'Benmerkezcilik', 'Soyut İşlemler'], exp: 'Duyusal-motor dönemde kazanılan nesne sürekliliği, göz önünde olmayan varlıkların zihinde temsil edilebilmesidir.' },
+      { topic: 'Motivasyon', q: 'Maslow\'un İhtiyaçlar Hiyerarşisi\'nin en tepesinde yer alan basamak hangisidir?', a: 'Kendini Gerçekleştirme', w: ['Güvenlik İhtiyacı', 'Aidiyet ve Sevgi', 'Fizyolojik İhtiyaçlar'], exp: 'Temel fizyolojik, güvenlik, aidiyet ve saygınlık ihtiyaçları karşılandıkça birey potansiyelini tam kullanma aşamasına yönelir.' }
+    ]
+  },
+  hukuk: {
+    name: '⚖️ Temel Hukuk',
+    items: [
+      { topic: 'Normlar Hiyerarşisi', q: 'Kelsen\'in Normlar Hiyerarşisi piramidinin en üstünde hangi hukuk kuralı yer alır?', a: 'Anayasa', w: ['Kanun', 'Yönetmelik', 'Genelge'], exp: 'Alt basamaktaki hiçbir düzenleme (kanun, yönetmelik vb.) piramidin tepesindeki Anayasa\'ya aykırı olamaz.' },
+      { topic: 'Medeni Hukuk', q: 'Gerçek kişilerin hak ehliyeti (hak ve borçlara sahip olabilme) ne zaman başlar?', a: 'Sağ ve tam doğmak şartıyla ana rahmine düştüğü anda', w: ['18 yaşını doldurduğunda', 'Nüfus cüzdanı çıkarıldığında', 'İlk işe girdiğinde'], exp: 'Hak ehliyeti doğumla (hatta sağ doğmak koşuluyla cenin iken) başlar; 18 yaş ise fiil ehliyeti için erginlik şartıdır.' },
+      { topic: 'Anayasa Hukuku', q: 'Yasama, yürütme ve yargı yetkilerinin farklı organlarda toplanmasına ne denir?', a: 'Kuvvetler Ayrılığı', w: ['Kuvvetler Birliği', 'İdari Vesayet', 'Yetki Genişliği'], exp: 'Kuvvetler ayrılığı, devlet gücünün tek elde toplanmasını engelleyerek temel hak ve özgürlükleri korur.' },
+      { topic: 'Temel İlkeler', q: 'Türk Medeni Kanunu madde 2\'de düzenlenen "herkes haklarını kullanırken dürüstlük kurallarına uymak zorundadır" kuralı nedir?', a: 'Objektif İyiniyet (Dürüstlük Kuralı)', w: ['Masumiyet Karinesi', 'Sözleşme Serbestisi', 'Kusursuz Sorumluluk'], exp: 'TMK m.2 dürüstlük kuralını ve hakkın açıkça kötüye kullanılmasının hukuk düzenince korunmayacağını düzenler.' },
+      { topic: 'Ceza Hukuku', q: 'Suçluluğu mahkeme kararıyla kesinleşinceye kadar kimsenin suçlu sayılamaması hangi ilkedir?', a: 'Masumiyet Karinesi', w: ['Kıyas Yasağı', 'Kanunilik İlkesi', 'Şahsilik İlkesi'], exp: 'Anayasa m.38\'de güvence altına alınan masumiyet karinesi, adil yargılanma hakkının temel taşıdır.' },
+      { topic: 'Borçlar Hukuku', q: 'İki tarafın karşılıklı ve birbirine uygun irade beyanıyla kurulan hukuki işlem nedir?', a: 'Sözleşme', w: ['Tek Taraflı İşlem', 'Haksız Fiil', 'Sebepsiz Zenginleşme'], exp: 'Öneri (icap) ve kabulün uyuşmasıyla sözleşme kurulur; borç doğuran en yaygın hukuki işlemdir.' }
+    ]
+  }
+};
+
+let allDecks = { ...BUILTIN_DECKS };
+try {
+  const saved = JSON.parse(localStorage.getItem('lr_custom_decks') || '{}');
+  allDecks = { ...BUILTIN_DECKS, ...saved };
+} catch {}
+
+let currentDeckKey = 'iktisat';
+let fcIdx = 0;
+let mastered = new Set();
+
+// Exam state
+let examItems = [];
+let exIdx = 0, exScore = 0, exWrong = [], exAnswered = false;
+let timerSec = 180, timerId = null;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+function renderDeckBar() {
+  const bar = document.getElementById('deck-bar');
+  bar.innerHTML = '';
+  Object.entries(allDecks).forEach(([k, d]) => {
+    const b = document.createElement('button');
+    b.className = 'deck-btn' + (k === currentDeckKey ? ' active' : '');
+    b.textContent = `${d.name} (${d.items.length})`;
+    b.onclick = () => selectDeck(k);
+    bar.appendChild(b);
+  });
+}
+
+function selectDeck(key) {
+  currentDeckKey = key;
+  fcIdx = 0;
+  mastered = new Set();
+  renderDeckBar();
+  renderFlashcard();
+  startExam(allDecks[key].items);
+}
+
+function updateStatsPill() {
+  const total = allDecks[currentDeckKey].items.length;
+  document.getElementById('stats-pill').textContent = `${mastered.size} / ${total} Kavram Tamamlandı`;
+}
+
+// ===== FLASHCARDS =====
+function renderFlashcard() {
+  const items = allDecks[currentDeckKey].items;
+  const item = items[fcIdx];
+  const card = document.getElementById('fc-card');
+  card.classList.remove('flipped');
+  document.getElementById('fc-topic').textContent = item.topic.toUpperCase();
+  document.getElementById('fc-q').textContent = item.q;
+  document.getElementById('fc-a').textContent = item.a;
+  document.getElementById('fc-exp').textContent = item.exp;
+  document.getElementById('fc-counter').textContent = `Kart ${fcIdx + 1} / ${items.length}`;
+  document.getElementById('fc-mastery').textContent = `Öğrenilen: ${mastered.size} / ${items.length}`;
+  document.getElementById('fc-bar').style.width = `${(mastered.size / items.length) * 100}%`;
+  updateStatsPill();
+}
+
+document.getElementById('fc-card').onclick = () => {
+  document.getElementById('fc-card').classList.toggle('flipped');
+};
+document.getElementById('fc-prev').onclick = () => {
+  const n = allDecks[currentDeckKey].items.length;
+  fcIdx = (fcIdx - 1 + n) % n;
+  renderFlashcard();
+};
+document.getElementById('fc-next').onclick = () => {
+  const n = allDecks[currentDeckKey].items.length;
+  fcIdx = (fcIdx + 1) % n;
+  renderFlashcard();
+};
+document.getElementById('fc-know').onclick = () => {
+  mastered.add(fcIdx);
+  toast('✓ Süper! Öğrenildi olarak işaretlendi.');
+  const n = allDecks[currentDeckKey].items.length;
+  fcIdx = (fcIdx + 1) % n;
+  renderFlashcard();
+};
+document.getElementById('fc-again').onclick = () => {
+  mastered.delete(fcIdx);
+  toast('↻ Tekrar listesinde kaldı.');
+  const n = allDecks[currentDeckKey].items.length;
+  fcIdx = (fcIdx + 1) % n;
+  renderFlashcard();
+};
+
+// ===== EXAM SIMULATOR =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startExam(items) {
+  clearInterval(timerId);
+  examItems = shuffle(items);
+  exIdx = 0; exScore = 0; exWrong = []; exAnswered = false;
+  timerSec = examItems.length * 30;
+  document.getElementById('exam-active').classList.remove('hidden');
+  document.getElementById('exam-report').classList.add('hidden');
+  renderExamQ();
+  timerId = setInterval(() => {
+    if (document.getElementById('mode-exam').classList.contains('hidden')) return;
+    timerSec = Math.max(0, timerSec - 1);
+    const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    const s = String(timerSec % 60).padStart(2, '0');
+    document.getElementById('ex-timer').textContent = `⏱ ${m}:${s}`;
+    if (timerSec === 0) finishExam();
+  }, 1000);
+}
+
+function renderExamQ() {
+  const item = examItems[exIdx];
+  exAnswered = false;
+  document.getElementById('ex-counter').textContent = `Soru ${exIdx + 1} / ${examItems.length}`;
+  document.getElementById('ex-bar').style.width = `${(exIdx / examItems.length) * 100}%`;
+  document.getElementById('ex-q').textContent = item.q;
+  const fb = document.getElementById('ex-fb');
+  fb.classList.add('hidden');
+  document.getElementById('ex-next').classList.add('hidden');
+
+  const optsEl = document.getElementById('ex-opts');
+  optsEl.innerHTML = '';
+  const choices = shuffle([item.a, ...item.w]);
+  const letters = ['A', 'B', 'C', 'D'];
+  choices.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${txt}</span>`;
+    b.onclick = () => answerExam(b, txt === item.a, item);
+    optsEl.appendChild(b);
+  });
+}
+
+function answerExam(btn, isRight, item) {
+  if (exAnswered) return;
+  exAnswered = true;
+  document.querySelectorAll('#ex-opts .opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.querySelector('span:last-child').textContent === item.a) b.classList.add('correct');
+  });
+  const fb = document.getElementById('ex-fb');
+  fb.classList.remove('hidden', 'bad');
+  if (isRight) {
+    exScore++;
+    fb.innerHTML = `<strong>✓ Doğru!</strong>${item.exp}`;
+  } else {
+    btn.classList.add('wrong');
+    exWrong.push(item);
+    fb.classList.add('bad');
+    fb.innerHTML = `<strong>✕ Yanlış — Doğrusu: ${item.a}</strong>${item.exp}`;
+  }
+  const nxt = document.getElementById('ex-next');
+  nxt.textContent = exIdx === examItems.length - 1 ? '📊 Karneyi Gör' : 'Sonraki Soru →';
+  nxt.classList.remove('hidden');
+}
+
+document.getElementById('ex-next').onclick = () => {
+  if (exIdx < examItems.length - 1) { exIdx++; renderExamQ(); }
+  else finishExam();
+};
+document.getElementById('ex-restart').onclick = () => startExam(allDecks[currentDeckKey].items);
+
+function finishExam() {
+  clearInterval(timerId);
+  document.getElementById('exam-active').classList.add('hidden');
+  document.getElementById('exam-report').classList.remove('hidden');
+  const pct = Math.round((exScore / examItems.length) * 100);
+  document.getElementById('rep-score').textContent = `%${pct}`;
+  document.getElementById('rep-summary').textContent =
+    `${examItems.length} soruda ${exScore} doğru, ${exWrong.length} yanlış. ` +
+    (pct >= 80 ? 'Vizeye hazırsın! 🔥' : 'Zayıf noktaları bir tur daha dönelim.');
+
+  const wl = document.getElementById('rep-weak');
+  wl.innerHTML = '';
+  const retryWeak = document.getElementById('rep-retry-weak');
+  if (exWrong.length > 0) {
+    retryWeak.classList.remove('hidden');
+    exWrong.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'weak-item';
+      div.innerHTML = `<strong>[${item.topic}] ${item.q}</strong><br>✓ ${item.a} — <em>${item.exp}</em>`;
+      wl.appendChild(div);
+    });
+  } else {
+    retryWeak.classList.add('hidden');
+  }
+}
+
+document.getElementById('rep-retry-weak').onclick = () => startExam(exWrong);
+document.getElementById('rep-retry-all').onclick = () => startExam(allDecks[currentDeckKey].items);
+
+// ===== MODE TABS =====
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const m = btn.dataset.mode;
+    ['flashcards', 'exam', 'builder'].forEach(k => {
+      document.getElementById('mode-' + k).classList.toggle('hidden', k !== m);
+    });
+  };
+});
+
+// ===== CUSTOM BUILDER =====
+document.getElementById('copy-builder-prompt').onclick = async () => {
+  const txt = document.getElementById('gemini-prompt').innerText;
+  try { await navigator.clipboard.writeText(txt); } catch {}
+  toast('✓ Gemini PDF promptu kopyalandı!');
+};
+
+document.getElementById('load-sample').onclick = () => {
+  document.getElementById('custom-name').value = '⚡ Kendi Dersim (Örnek)';
+  document.getElementById('custom-lines').value =
+`Biyoloji | Hücrenin enerji santrali olarak bilinen organel hangisidir? | Mitokondri | Ribozom | Lizozom | Golgi Aygıtı | Mitokondri oksijenli solunumla ATP üretir.
+Biyoloji | DNA'dan mRNA sentezlenmesi olayına ne ad verilir? | Transkripsiyon | Translasyon | Replikasyon | Mutasyon | Transkripsiyon çekirdekte DNA şifresinin mRNA'ya kopyalanmasıdır.`;
+};
+
+document.getElementById('save-custom').onclick = () => {
+  const name = document.getElementById('custom-name').value.trim() || '📚 Kendi Dersim';
+  const raw = document.getElementById('custom-lines').value.trim();
+  const parsed = raw.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+    const p = line.split('|').map(x => x.trim());
+    if (p.length < 6) return null;
+    return { topic: p[0], q: p[1], a: p[2], w: [p[3], p[4], p[5]], exp: p[6] || 'Ders notundaki temel kavram.' };
+  }).filter(Boolean);
+
+  if (!parsed.length) {
+    toast('⚠️ En az 1 satırı doğru formatta yapıştır (| ile ayır).');
+    return;
+  }
+  const key = 'custom_' + Date.now();
+  allDecks[key] = { name, items: parsed };
+  try {
+    const saved = JSON.parse(localStorage.getItem('lr_custom_decks') || '{}');
+    saved[key] = allDecks[key];
+    localStorage.setItem('lr_custom_decks', JSON.stringify(saved));
+  } catch {}
+  selectDeck(key);
+  document.querySelector('[data-mode="flashcards"]').click();
+  toast(`✓ "${name}" eklendi (${parsed.length} soru)!`);
+};
+
+// Keyboard shortcuts for flashcards
+document.addEventListener('keydown', e => {
+  if (document.getElementById('mode-flashcards').classList.contains('hidden')) return;
+  if (e.code === 'Space') { e.preventDefault(); document.getElementById('fc-card').classList.toggle('flipped'); }
+  if (e.key === 'ArrowRight') document.getElementById('fc-next').click();
+  if (e.key === 'ArrowLeft') document.getElementById('fc-prev').click();
+});
+
+selectDeck('iktisat');
+</script>
+</body>
+</html>

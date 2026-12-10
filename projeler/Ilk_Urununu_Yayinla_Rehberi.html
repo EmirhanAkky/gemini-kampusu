@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İlk Ürününü 10 Dakikada Yayınla — GitHub Pages Rehberi (0 TL)</title>
+<style>
+  :root {
+    --bg: #F5EFE2;
+    --paper: #FBF7EE;
+    --ink: #1E1C1A;
+    --navy: #14213D;
+    --navy-soft: #2E4068;
+    --terracotta: #CF5F2E;
+    --green: #1B784E;
+    --green-soft: #E6F5EE;
+    --red: #B8312A;
+    --red-soft: #FDF2F2;
+    --blue: #2563C8;
+    --blue-soft: #EEF4FC;
+    --gold: #FFD166;
+    --border: rgba(30, 28, 26, 0.16);
+    --shadow: 0 12px 28px rgba(20, 33, 61, 0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(255, 209, 102, 0.24), transparent 36%),
+      radial-gradient(circle at 86% 18%, rgba(37, 99, 200, 0.12), transparent 35%);
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 18px 16px 60px; }
+
+  .hero {
+    background: linear-gradient(135deg, #14213D 0%, #233459 100%);
+    color: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 14px 32px rgba(20, 33, 61, 0.22);
+    margin-bottom: 18px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255, 209, 102, 0.15);
+    border: 1.5px solid var(--gold); color: var(--gold);
+    font-size: 12px; font-weight: 800; letter-spacing: 0.05em;
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(23px, 4vw, 34px); font-weight: 900; line-height: 1.15; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { font-size: 14.5px; color: rgba(251, 247, 238, 0.86); margin-top: 8px; }
+
+  .card {
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    font-size: 19px; font-weight: 900; color: var(--navy);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+
+  /* LIVE URL BUILDER */
+  .inputs-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px; margin-bottom: 14px;
+  }
+  label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy-soft); margin-bottom: 5px; }
+  input[type="text"] {
+    width: 100%; font-family: Consolas, monospace; font-size: 14.5px; font-weight: 700;
+    padding: 11px 14px; border-radius: 12px;
+    border: 2px solid var(--ink); background: #FFFFFF; color: var(--navy);
+  }
+  .url-preview {
+    background: #151E33; color: var(--gold);
+    border: 2.5px solid var(--ink); border-radius: 14px;
+    padding: 13px 16px; display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .url-text {
+    font-family: Consolas, monospace; font-size: 15px; font-weight: 800;
+    word-break: break-all; display: flex; align-items: center; gap: 8px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    font-weight: 800; font-size: 13.5px; padding: 9px 16px;
+    border-radius: 11px; border: 2px solid var(--ink); cursor: pointer;
+    text-decoration: none; transition: transform 0.14s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold { background: var(--gold); color: var(--navy); box-shadow: 0 3px 0 var(--ink); }
+  .btn-green { background: var(--green); color: var(--paper); }
+  .btn-paper { background: #FFFFFF; color: var(--navy); }
+
+  /* CHECKLIST */
+  .prog-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 8px;
+  }
+  .prog-track {
+    width: 100%; height: 14px; background: #E7DFCE;
+    border-radius: 999px; overflow: hidden; border: 2px solid var(--ink);
+    margin-bottom: 16px;
+  }
+  .prog-fill {
+    height: 100%; width: 0%; background: var(--green);
+    transition: width 0.3s ease;
+  }
+  .steps { display: grid; gap: 10px; }
+  .step-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: #FFFFFF; border: 2px solid var(--border);
+    border-radius: 15px; padding: 14px 16px; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .step-item:hover { border-color: var(--navy); }
+  .step-item.done {
+    background: var(--green-soft); border-color: var(--green);
+  }
+  .check-box {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+    border: 2.5px solid var(--navy); background: var(--paper);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 900; color: transparent;
+    margin-top: 2px;
+  }
+  .step-item.done .check-box {
+    background: var(--green); border-color: var(--green); color: #FFFFFF;
+  }
+  .step-body strong { display: block; font-size: 15.5px; color: var(--navy); margin-bottom: 3px; }
+  .step-body p { font-size: 13.5px; color: var(--navy-soft); line-height: 1.45; }
+  .code-chip {
+    display: inline-block; background: #EFE7D6; color: var(--navy);
+    font-family: Consolas, monospace; font-weight: 800; font-size: 12.5px;
+    padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(30,28,26,0.2);
+  }
+
+  /* FILENAME CHECKER */
+  .chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .chip-btn {
+    background: #FFFFFF; color: var(--navy); border: 2px solid var(--border);
+    padding: 6px 12px; border-radius: 999px; font-family: Consolas, monospace;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .chip-btn:hover { border-color: var(--navy); }
+  .check-result {
+    border-radius: 12px; padding: 12px 15px; font-size: 14px; font-weight: 700;
+    border: 2px solid var(--green); background: var(--green-soft); color: var(--green);
+  }
+  .check-result.bad {
+    border-color: var(--red); background: var(--red-soft); color: var(--red);
+  }
+
+  /* TROUBLESHOOT */
+  .err-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .err-box {
+    background: #FFFFFF; border: 2px solid var(--border);
+    border-radius: 14px; padding: 13px 14px;
+  }
+  .err-box strong { display: block; color: var(--red); font-size: 14px; margin-bottom: 4px; }
+  .err-box span { font-size: 13px; color: var(--navy-soft); }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: var(--navy); color: var(--gold);
+    font-weight: 800; font-size: 14px; padding: 11px 22px;
+    border-radius: 999px; border: 2px solid var(--gold);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+    transition: transform 0.25s cubic-bezier(.2,.9,.3,1.2); z-index: 99;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="pill">🚀 BÖLÜM 05 · 0 TL YAYINLAMA REHBERİ</span>
+    <h1>İlk Ürününü <span>10 Dakikada</span> İnternete Yayınla</h1>
+    <p>Kredi kartı yok, sunucu kiralamak yok, terminal komutu yok. Yaptığın tek .html dosyasını sürükle-bırak ile tüm dünyaya aç!</p>
+  </header>
+
+  <!-- 1. LIVE URL PREVIEWER -->
+  <section class="card">
+    <h2>🔗 1. Canlı Linkinin Nasıl Görüneceğini Ön İzle</h2>
+    <div class="inputs-row">
+      <div>
+        <label for="gh-user">GitHub Kullanıcı Adın</label>
+        <input type="text" id="gh-user" value="ogrenci-ad" placeholder="örn: emirhan">
+      </div>
+      <div>
+        <label for="gh-repo">Proje (Repo) Adın</label>
+        <input type="text" id="gh-repo" value="iktisat-sinav" placeholder="örn: iktisat-sinav">
+      </div>
+    </div>
+    <div class="url-preview">
+      <div class="url-text" id="live-url">🔒 https://ogrenci-ad.github.io/iktisat-sinav/</div>
+      <button class="btn btn-gold" id="copy-url">📋 Linki Kopyala</button>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE 4-STEP CHECKLIST -->
+  <section class="card">
+    <h2>✅ 2. 4 Tıklamada Yayınla — Kontrol Listesi</h2>
+    <div class="prog-row">
+      <span id="prog-label">İlerleme: 0 / 4 adım</span>
+      <span id="prog-pct">%0</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+    <div class="steps" id="steps-list">
+      <div class="step-item" data-step="0">
+        <div class="check-box">✓</div>
+        <div class="step-body">
+          <strong>Adım 1 — Ücretsiz GitHub Hesabı Aç</strong>
+          <p><span class="code-chip">github.com</span> adresinden ücretsiz hesap aç. Kredi kartı istemez, ömür boyu bedava.</p>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="1">
+        <div class="check-box">✓</div>
+        <div class="step-body">
+          <strong>Adım 2 — Yeni "Public" Repo Oluştur</strong>
+          <p>Sağ üstten <span class="code-chip">+ → New repository</span> de. Proje adını yaz ve mutlaka <span class="code-chip">Public</span> seçili kalsın.</p>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <div class="check-box">✓</div>
+        <div class="step-body">
+          <strong>Adım 3 — Dosyanı <span class="code-chip">index.html</span> Adıyla Sürükle-Bırak</strong>
+          <p><span class="code-chip">uploading an existing file</span> linkine tıkla, HTML dosyanın adını küçük harfle <span class="code-chip">index.html</span> yapıp bırak ve <span class="code-chip">Commit changes</span> de.</p>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <div class="check-box">✓</div>
+        <div class="step-body">
+          <strong>Adım 4 — GitHub Pages'i Aktifleştir!</strong>
+          <p>Üst menüden <span class="code-chip">Settings → Pages</span> sekmesine gir. Branch kısmında <span class="code-chip">main</span> seçip <span class="code-chip">Save</span> de. 1 dk sonra linkin canlı!</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px;">
+      <a class="btn btn-green" href="https://github.com/new" target="_blank" rel="noopener">🚀 GitHub'da Yeni Proje Aç</a>
+      <button class="btn btn-paper" id="reset-steps">↻ Listeyi Sıfırla</button>
+    </div>
+  </section>
+
+  <!-- 3. FILENAME 404 TRAP CHECKER -->
+  <section class="card">
+    <h2>🛡️ 3. 404 Hatası Tuzak Testi — Dosya Adın Doğru mu?</h2>
+    <p style="font-size:13.5px; color:var(--navy-soft);">Aşağıdaki örnek dosya adlarına tıkla veya kendi dosyanın adını yaz:</p>
+    <div class="chips-row">
+      <button class="chip-btn" data-fn="sunumum.html">sunumum.html</button>
+      <button class="chip-btn" data-fn="Vize_1.HTML">Vize_1.HTML</button>
+      <button class="chip-btn" data-fn="index.html">index.html</button>
+    </div>
+    <input type="text" id="fn-input" value="index.html" placeholder="Dosya adını yaz (örn: index.html)" style="margin-bottom:10px;">
+    <div class="check-result" id="fn-result">✓ Harika! Küçük harfle "index.html" — GitHub Pages siteni anında açar!</div>
+  </section>
+
+  <!-- 4. TOP 3 FIXES -->
+  <section class="card">
+    <h2>🔧 En Sık 3 Hata &amp; 10 Saniyede Çözümü</h2>
+    <div class="err-grid">
+      <div class="err-box">
+        <strong>✕ 404 Site Not Found</strong>
+        <span>Dosya adı tam olarak küçük harfle <code>index.html</code> değilse ana sayfa açılmaz. Adını düzelt, anında çözülür.</span>
+      </div>
+      <div class="err-box">
+        <strong>✕ Pages Seçeneği Kilitli</strong>
+        <span>Ücretsiz hesaplarda GitHub Pages sadece <b>Public</b> repolarda açılır. Settings → General en alttan Public'e çek.</span>
+      </div>
+      <div class="err-box">
+        <strong>✕ Save Dedim Ama Açılmadı</strong>
+        <span>İlk yayın 1–2 dakika sürer. Bir kahve yudumlayıp sayfayı yenile (<code>Ctrl+F5</code>), linkin yeşile dönecek!</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast">Kopyalandı!</div>
+
+<script>
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Slugify Turkish chars cleanly
+  function slug(s) {
+    const map = { 'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','Ç':'c','Ğ':'g','İ':'i','Ö':'o','Ş':'s','Ü':'u' };
+    return (s || '').replace(/[çğıöşüÇĞİÖŞÜ]/g, c => map[c] || c)
+      .toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'proje';
+  }
+
+  const userIn = document.getElementById('gh-user');
+  const repoIn = document.getElementById('gh-repo');
+  const liveUrlEl = document.getElementById('live-url');
+
+  function updateUrl() {
+    const u = slug(userIn.value);
+    const r = slug(repoIn.value);
+    const full = `https://${u}.github.io/${r}/`;
+    liveUrlEl.textContent = '🔒 ' + full;
+    liveUrlEl.dataset.url = full;
+  }
+  userIn.addEventListener('input', updateUrl);
+  repoIn.addEventListener('input', updateUrl);
+  updateUrl();
+
+  document.getElementById('copy-url').onclick = async () => {
+    const url = liveUrlEl.dataset.url;
+    try { await navigator.clipboard.writeText(url); } catch {}
+    toast('✓ Link panoya kopyalandı!');
+  };
+
+  // Interactive checklist with localStorage
+  let doneSet = new Set();
+  try { doneSet = new Set(JSON.parse(localStorage.getItem('lr_b5_steps') || '[]')); } catch {}
+
+  const items = document.querySelectorAll('.step-item');
+  function renderSteps() {
+    items.forEach(el => {
+      const idx = el.dataset.step;
+      el.classList.toggle('done', doneSet.has(idx));
+    });
+    const pct = Math.round((doneSet.size / items.length) * 100);
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-pct').textContent = pct === 100 ? '%100 🎉 CANLI!' : `%${pct}`;
+    document.getElementById('prog-label').textContent = `İlerleme: ${doneSet.size} / ${items.length} adım`;
+    try { localStorage.setItem('lr_b5_steps', JSON.stringify([...doneSet])); } catch {}
+  }
+  items.forEach(el => {
+    el.onclick = () => {
+      const idx = el.dataset.step;
+      if (doneSet.has(idx)) doneSet.delete(idx);
+      else {
+        doneSet.add(idx);
+        if (doneSet.size === items.length) toast('🎉 Tebrikler! İlk ürünün tüm dünyaya canlı!');
+      }
+      renderSteps();
+    };
+  });
+  document.getElementById('reset-steps').onclick = () => { doneSet.clear(); renderSteps(); };
+  renderSteps();
+
+  // Filename 404 checker
+  const fnIn = document.getElementById('fn-input');
+  const fnRes = document.getElementById('fn-result');
+  function checkFn() {
+    const v = fnIn.value.trim();
+    if (v === 'index.html') {
+      fnRes.className = 'check-result';
+      fnRes.textContent = '✓ Harika! Küçük harfle "index.html" — GitHub Pages siteni anında açar!';
+    } else if (v.toLowerCase() === 'index.html') {
+      fnRes.className = 'check-result bad';
+      fnRes.textContent = '✕ Dikkat! Büyük harf 404 hatasına yol açabilir — tamamı küçük harfle "index.html" olmalı.';
+    } else {
+      fnRes.className = 'check-result bad';
+      fnRes.textContent = `✕ "${v || 'boş'}" ana sayfa olarak açılmaz (404 verir). Adını mutlaka "index.html" yap!`;
+    }
+  }
+  fnIn.addEventListener('input', checkFn);
+  document.querySelectorAll('.chip-btn').forEach(b => {
+    b.onclick = () => { fnIn.value = b.dataset.fn; checkFn(); };
+  });
+  checkFn();
+</script>
+</body>
+</html>

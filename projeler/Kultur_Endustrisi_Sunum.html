@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kültür Endüstrisi — Adorno &amp; Horkheimer (1944)</title>
+<style>
+  :root {
+    --bg: #121418;
+    --bg-card: #1A1E25;
+    --paper: #FBF7EE;
+    --paper-dim: #EAE1CE;
+    --ink: #16181D;
+    --muted: #9AA3B2;
+    --accent: #E06A3B;
+    --gold: #F2C249;
+    --green: #2BB673;
+    --red: #E05252;
+    --blue: #4E8DF5;
+    --border: rgba(251, 247, 238, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--paper);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Subtle editorial grain & radial vignette */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(224, 106, 59, 0.12), transparent 45%),
+      radial-gradient(circle at 82% 78%, rgba(242, 194, 73, 0.09), transparent 48%),
+      linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Top Chrome */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 60px; padding: 0 36px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(18, 20, 24, 0.78);
+    backdrop-filter: blur(10px);
+    z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: var(--gold);
+  }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .top-controls { display: flex; align-items: center; gap: 10px; }
+  .pill-btn {
+    background: rgba(251, 247, 238, 0.06);
+    border: 1px solid var(--border);
+    color: var(--paper);
+    padding: 7px 14px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .pill-btn:hover { background: rgba(251, 247, 238, 0.14); border-color: var(--gold); }
+  .slide-counter {
+    font-family: 'Consolas', monospace; font-size: 13.5px; font-weight: 700;
+    color: var(--muted); padding: 0 8px;
+  }
+
+  /* Progress Bar */
+  .progress-track {
+    position: fixed; top: 60px; left: 0; right: 0; height: 3px;
+    background: rgba(255,255,255,0.06); z-index: 21;
+  }
+  .progress-fill {
+    height: 100%; width: 16.6%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Deck Stage */
+  .deck {
+    position: relative; width: 100%; height: 100%; z-index: 1;
+  }
+  .slide {
+    position: absolute; inset: 64px 0 68px 0;
+    padding: 32px 64px;
+    display: flex; flex-direction: column; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transform: translateY(24px) scale(0.985);
+    transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: 1320px; margin: 0 auto;
+  }
+  .slide.active {
+    opacity: 1; pointer-events: auto; transform: translateY(0) scale(1);
+  }
+
+  /* Typography */
+  .eyebrow {
+    font-size: 13px; font-weight: 800; letter-spacing: 0.18em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 14px;
+  }
+  h1.hero-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(46px, 6.2vw, 84px);
+    line-height: 1.04; font-weight: 800; letter-spacing: -0.02em;
+    color: var(--paper);
+  }
+  h1.hero-title span { color: var(--gold); font-style: italic; }
+  h2.slide-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(32px, 3.8vw, 52px);
+    line-height: 1.12; font-weight: 800; margin-bottom: 12px;
+  }
+  .lead {
+    font-size: clamp(17px, 1.5vw, 21px);
+    line-height: 1.55; color: #C9D0DC; max-width: 780px;
+  }
+
+  /* Slide 1 Cover */
+  .cover-grid {
+    display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 48px; align-items: center;
+  }
+  .cover-meta {
+    margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  }
+  .meta-tag {
+    background: rgba(251, 247, 238, 0.06); border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--paper-dim);
+  }
+  .cta-start {
+    margin-top: 34px; display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--accent), #C95224);
+    color: var(--paper); border: none; padding: 15px 30px; border-radius: 12px;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 12px 30px rgba(224, 106, 59, 0.32);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cta-start:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(224, 106, 59, 0.45); }
+
+  .editorial-card {
+    background: var(--paper); color: var(--ink);
+    border-radius: 16px; padding: 30px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    transform: rotate(1.5deg);
+    position: relative;
+  }
+  .editorial-card::before {
+    content: "FRANKFURT OKULU · 1944";
+    display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 0.14em;
+    background: var(--ink); color: var(--gold); padding: 5px 10px; border-radius: 6px; margin-bottom: 16px;
+  }
+  .editorial-card blockquote {
+    font-family: Georgia, serif; font-size: 23px; line-height: 1.45; font-style: italic;
+    border-left: 4px solid var(--accent); padding-left: 18px; margin-bottom: 18px;
+  }
+  .editorial-card .author { font-size: 14px; font-weight: 800; color: #555D6B; }
+
+  /* Slide 2 Comparison */
+  .compare-wrap {
+    margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px;
+  }
+  .compare-box {
+    background: var(--bg-card); border: 1.5px solid var(--border);
+    border-radius: 18px; padding: 28px 30px;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .compare-box:hover { transform: translateY(-4px); border-color: rgba(242,194,73,0.45); }
+  .compare-box.industry { border-color: rgba(224, 106, 59, 0.45); background: linear-gradient(160deg, #211B1B, #181B22); }
+  .compare-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;
+  }
+  .compare-head h3 { font-size: 24px; font-weight: 800; }
+  .badge-pill {
+    font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 99px;
+  }
+  .compare-list { list-style: none; display: flex; flex-direction: column; gap: 13px; }
+  .compare-list li {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 16.5px; line-height: 1.45; color: #DCE2EC;
+  }
+  .quote-strip {
+    margin-top: 22px; background: rgba(242, 194, 73, 0.1);
+    border: 1px solid rgba(242, 194, 73, 0.35);
+    border-radius: 14px; padding: 16px 24px;
+    font-family: Georgia, serif; font-style: italic; font-size: 18.5px; color: var(--gold);
+  }
+
+  /* Slide 3 Interactive Culture Factory Simulator */
+  .sector-tabs {
+    display: flex; gap: 12px; margin: 18px 0 22px;
+  }
+  .sector-btn {
+    flex: 1; background: var(--bg-card); border: 2px solid var(--border);
+    color: var(--paper); padding: 16px 18px; border-radius: 14px;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all 0.22s ease;
+  }
+  .sector-btn:hover { border-color: var(--gold); }
+  .sector-btn.active {
+    background: linear-gradient(135deg, rgba(224,106,59,0.22), rgba(242,194,73,0.14));
+    border-color: var(--accent); color: var(--gold);
+    box-shadow: 0 10px 26px rgba(224,106,59,0.18);
+  }
+  .factory-stage {
+    background: var(--bg-card); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 28px 32px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px;
+  }
+  .factory-col {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px;
+  }
+  .factory-step {
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.14em; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .factory-col h4 { font-size: 20px; font-weight: 800; margin-bottom: 10px; color: var(--gold); }
+  .factory-col p { font-size: 15.5px; line-height: 1.55; color: #D4DBE6; }
+  .meter-row {
+    margin-top: 18px; grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 18px;
+    background: rgba(224,106,59,0.1); border-radius: 12px; padding: 14px 20px;
+  }
+  .meter-bar { flex: 1; height: 12px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .meter-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.5s ease; }
+
+  /* Slide 4 Clickable Concept Cards */
+  .concepts-grid {
+    margin-top: 24px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+  }
+  .concept-card {
+    background: var(--bg-card); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 24px 26px; cursor: pointer;
+    transition: all 0.25s ease; position: relative;
+  }
+  .concept-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .concept-card.revealed {
+    background: var(--paper); color: var(--ink); border-color: var(--accent);
+  }
+  .concept-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .concept-num {
+    font-family: 'Consolas', monospace; font-size: 13px; font-weight: 800;
+    color: var(--accent); background: rgba(224,106,59,0.14); padding: 4px 10px; border-radius: 8px;
+  }
+  .concept-card h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .concept-short { font-size: 15px; opacity: 0.8; line-height: 1.45; }
+  .concept-detail {
+    margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(22,24,29,0.22);
+    font-size: 15px; line-height: 1.5; font-weight: 600; display: none;
+  }
+  .concept-card.revealed .concept-detail { display: block; }
+  .concept-hint { font-size: 12px; font-weight: 700; opacity: 0.65; }
+
+  /* Slide 5 Timeline Slider 1944 -> 2026 */
+  .timeline-box {
+    margin-top: 24px; background: var(--bg-card); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 30px 34px;
+  }
+  .era-tabs { display: flex; gap: 14px; margin-bottom: 24px; }
+  .era-btn {
+    flex: 1; padding: 14px; border-radius: 12px; border: 2px solid var(--border);
+    background: rgba(255,255,255,0.03); color: var(--paper);
+    font-size: 18px; font-weight: 900; cursor: pointer; transition: all 0.2s;
+  }
+  .era-btn.active {
+    background: var(--gold); color: var(--ink); border-color: var(--gold);
+  }
+  .era-content {
+    display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; align-items: center;
+  }
+  .era-content h3 { font-size: 28px; font-weight: 800; color: var(--gold); margin-bottom: 12px; }
+  .era-content p { font-size: 17px; line-height: 1.6; color: #D7DEE8; }
+  .era-stat {
+    background: rgba(251, 247, 238, 0.05); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px; text-align: center;
+  }
+  .era-stat .big { font-family: Georgia, serif; font-size: 44px; font-weight: 800; color: var(--accent); }
+  .era-stat .lbl { margin-top: 8px; font-size: 14.5px; color: var(--muted); font-weight: 600; }
+
+  /* Slide 6 Interactive Classroom Quiz */
+  .quiz-wrap {
+    margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+  .quiz-card {
+    background: var(--bg-card); border: 1.5px solid var(--border);
+    border-radius: 18px; padding: 24px 26px;
+  }
+  .quiz-q { font-size: 18.5px; font-weight: 800; line-height: 1.4; margin-bottom: 16px; color: var(--paper); }
+  .quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+  .q-opt {
+    text-align: left; background: rgba(255,255,255,0.04); border: 1.5px solid var(--border);
+    color: var(--paper); padding: 12px 16px; border-radius: 11px;
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .q-opt:hover { border-color: var(--gold); background: rgba(242,194,73,0.08); }
+  .q-opt.correct { background: rgba(43, 182, 115, 0.22); border-color: var(--green); color: #A6F4CB; }
+  .q-opt.wrong { background: rgba(224, 82, 82, 0.22); border-color: var(--red); color: #FFC0C0; }
+  .quiz-feedback {
+    margin-top: 14px; font-size: 14px; line-height: 1.45; min-height: 40px;
+    color: var(--gold); font-weight: 600;
+  }
+
+  /* Bottom Navigation */
+  .bottombar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+    padding: 0 36px; display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--border);
+    background: rgba(18, 20, 24, 0.82); backdrop-filter: blur(10px);
+    z-index: 20;
+  }
+  .dots { display: flex; gap: 8px; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 99px;
+    background: rgba(251,247,238,0.22); cursor: pointer; transition: all 0.25s;
+  }
+  .dot.active { width: 32px; background: var(--gold); }
+  .nav-btns { display: flex; gap: 10px; }
+  .nav-btn {
+    background: rgba(251,247,238,0.08); border: 1px solid var(--border);
+    color: var(--paper); padding: 9px 18px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+  /* Speaker Notes Drawer (Press N) */
+  .notes-drawer {
+    position: fixed; right: 28px; bottom: 76px; width: 380px;
+    background: var(--paper); color: var(--ink);
+    border-radius: 14px; padding: 18px 20px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+    border: 2px solid var(--accent);
+    display: none; z-index: 30;
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer h5 { font-size: 12px; font-weight: 900; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 6px; }
+  .notes-drawer p { font-size: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>SOSYOLOJİ &amp; İLETİŞİM · İNTERAKTİF SUNUM</span>
+  </div>
+  <div class="top-controls">
+    <span class="slide-counter" id="counter">01 / 06</span>
+    <button class="pill-btn" onclick="toggleNotes()">Konuşma Notu (N)</button>
+    <button class="pill-btn" onclick="toggleFS()">Tam Ekran (F)</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+
+<main class="deck">
+
+  <!-- SLIDE 1: CINEMATIC COVER -->
+  <section class="slide active" data-note="Girişte sınıfa şu soruyu sorarak başla: 'Son izlediğiniz 3 dizi ya da dinlediğiniz 3 pop şarkısı birbirine ne kadar benziyordu?'">
+    <div class="cover-grid">
+      <div>
+        <div class="eyebrow">Aydınlanmanın Diyalektiği · 1944</div>
+        <h1 class="hero-title">Kültür <span>Endüstrisi</span>:<br>Sanat mı, Seri Üretim mi?</h1>
+        <p class="lead" style="margin-top:20px;">
+          Theodor W. Adorno ve Max Horkheimer, modern eğlence dünyasının bizi özgürleştirmek yerine <strong>aynı kalıba soktuğunu</strong> 80 yıl önce nasıl öngördü?
+        </p>
+        <div class="cover-meta">
+          <span class="meta-tag">Theodor W. Adorno</span>
+          <span class="meta-tag">Max Horkheimer</span>
+          <span class="meta-tag">Frankfurt Okulu</span>
+        </div>
+        <button class="cta-start" onclick="go(1)">Sunuma Başla →</button>
+      </div>
+      <div class="editorial-card">
+        <blockquote>
+          "Kültür endüstrisi müşterinin kral olduğunu iddia eder; ama aslında müşteri onun öznesi değil, nesnesidir."
+        </blockquote>
+        <div class="author">— Theodor W. Adorno, 1944</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: CORE THESIS -->
+  <section class="slide" data-note="Burada önemli vurgu: Adorno 'kitle kültürü' terimini özellikle reddeder; çünkü bu kültür halktan aşağıdan yukarıya değil, şirketler tarafından yukarıdan aşağıya üretilir.">
+    <div class="eyebrow">01 · Temel Tez</div>
+    <h2 class="slide-title">Kültür Artık Bir Fabrika</h2>
+    <p class="lead">Adorno ve Horkheimer "kitle kültürü" yerine bilerek <strong>"kültür endüstrisi"</strong> kavramını seçti — çünkü üretilen şey halkın sesi değil, fabrika bandından çıkan bir meta.</p>
+    <div class="compare-wrap">
+      <div class="compare-box">
+        <div class="compare-head">
+          <h3>Özerk Sanat</h3>
+          <span class="badge-pill" style="background:rgba(43,182,115,0.18); color:#7DF2B7;">ELEŞTİREL</span>
+        </div>
+        <ul class="compare-list">
+          <li><span>✦</span><span>İzleyiciyi düşünmeye, sorgulamaya ve rahatsız olmaya iter.</span></li>
+          <li><span>✦</span><span>Her eser kendi formunu ve kurallarını yaratır.</span></li>
+          <li><span>✦</span><span>Piyasa satışından çok estetik ve toplumsal hakikati arar.</span></li>
+        </ul>
+      </div>
+      <div class="compare-box industry">
+        <div class="compare-head">
+          <h3>Kültür Endüstrisi</h3>
+          <span class="badge-pill" style="background:rgba(224,106,59,0.22); color:#FFB08E;">SERİ ÜRETİM</span>
+        </div>
+        <ul class="compare-list">
+          <li><span>▸</span><span>Düşünmeyi değil, <strong>hızlı tüketim ve kafa dağıtmayı</strong> hedefler.</span></li>
+          <li><span>▸</span><span>Otomobil fabrikası gibi önceden test edilmiş formülleri tekrarlar.</span></li>
+          <li><span>▸</span><span>Kâr getirmeyen her aykırı fikir sistem dışına itilir.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="quote-strip">
+      "Eğlence, geç kapitalizmde emeğin uzantısıdır. İnsan ertesi gün tekrar çalışabilmek için yorulmadan eğlenmek ister."
+    </div>
+  </section>
+
+  <!-- SLIDE 3: INTERACTIVE CULTURE FACTORY SIMULATOR -->
+  <section class="slide" data-note="Sınıfta bu 3 sekmeye sırayla tıkla! Her sektörde formülün nasıl aynı kaldığını canlı göstererek dinleyicileri ekrana kilitle.">
+    <div class="eyebrow">02 · İnteraktif Simülatör (Sektör Seç!)</div>
+    <h2 class="slide-title">Kültür Fabrikası Nasıl Çalışır?</h2>
+    <p class="lead">Aşağıdan bir sektör seç — ürün değişiyor gibi görünse de <strong>üretim kalıbının</strong> nasıl birebir aynı kaldığını gör:</p>
+
+    <div class="sector-tabs">
+      <button class="sector-btn active" onclick="setSector('cinema', this)">🎬 Sinema / Netflix</button>
+      <button class="sector-btn" onclick="setSector('music', this)">🎵 Pop Müzik / Spotify</button>
+      <button class="sector-btn" onclick="setSector('social', this)">📱 Sosyal Medya / Reels</button>
+    </div>
+
+    <div class="factory-stage" id="factory-stage"></div>
+  </section>
+
+  <!-- SLIDE 4: CLICKABLE 4 CONCEPTS -->
+  <section class="slide" data-note="Anlatırken kartlara tek tek tıkla; böylece sınıf tüm metni önceden okuyup sıkılmaz, seninle birlikte adım adım keşfeder.">
+    <div class="eyebrow">03 · Dört Temel Kavram (Kartlara Tıkla)</div>
+    <h2 class="slide-title">Sistemin 4 Psikolojik Dişlisi</h2>
+    <p class="lead">Kartların üzerine tıklayarak her kavramın günlük hayatımızdaki gerçek karşılığını aç:</p>
+
+    <div class="concepts-grid">
+      <div class="concept-card" onclick="this.classList.toggle('revealed')">
+        <div class="concept-top"><span class="concept-num">01</span><span class="concept-hint">Detay için tıkla ↗</span></div>
+        <h3>Standartlaşma</h3>
+        <div class="concept-short">Risksiz kâr için her ürünün aynı şablondan çıkması.</div>
+        <div class="concept-detail">Örnek: Gişede tutan bir süper kahraman filminin 12 devam filmi çekilir; izleyici daha sinemaya girmeden finali tahmin eder.</div>
+      </div>
+
+      <div class="concept-card" onclick="this.classList.toggle('revealed')">
+        <div class="concept-top"><span class="concept-num">02</span><span class="concept-hint">Detay için tıkla ↗</span></div>
+        <h3>Sahte Bireyselleşme</h3>
+        <div class="concept-short">Aynı kalıbın "sana özel" ambalajla sunulması.</div>
+        <div class="concept-detail">Örnek: Algoritma "Sadece senin için seçildi" der; ama milyonlarca kişi aynı 20 viral şarkıyı ve aynı trend şablonunu tüketir.</div>
+      </div>
+
+      <div class="concept-card" onclick="this.classList.toggle('revealed')">
+        <div class="concept-top"><span class="concept-num">03</span><span class="concept-hint">Detay için tıkla ↗</span></div>
+        <h3>Pasif Tüketici</h3>
+        <div class="concept-short">Yorum yapmayan, hazır duyguyu tüketen izleyici.</div>
+        <div class="concept-detail">Örnek: Sitcom'lardaki gülme efekti ne zaman güleceğini bile senin yerine belirler; zihinsel çaba sıfırlanır.</div>
+      </div>
+
+      <div class="concept-card" onclick="this.classList.toggle('revealed')">
+        <div class="concept-top"><span class="concept-num">04</span><span class="concept-hint">Detay için tıkla ↗</span></div>
+        <h3>Eğlence = İtaat</h3>
+        <div class="concept-short">Kafa dağıtmanın sistem eleştirisini uyuşturması.</div>
+        <div class="concept-detail">Örnek: Adorno'ya göre sürekli eğlenmek, "hiçbir şeyi düşünmemek" ve mevcut düzeni olduğu gibi kabullenmek demektir.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: TIMELINE 1944 -> 2026 -->
+  <section class="slide" data-note="Yıllar arasında geçiş yaparak Adorno'nun 1944'teki uyarısının bugün algoritma çağında nasıl zirve yaptığını vurgula.">
+    <div class="eyebrow">04 · Zaman Çizelgesi</div>
+    <h2 class="slide-title">1944'ten Bugüne: Araç Değişti, Mantık Aynı</h2>
+    <p class="lead">Yıllara tıklayarak kültür endüstrisinin 80 yıllık evrimini incele:</p>
+
+    <div class="timeline-box">
+      <div class="era-tabs">
+        <button class="era-btn active" onclick="setEra('1944', this)">1944 · Radyo &amp; Hollywood</button>
+        <button class="era-btn" onclick="setEra('1980', this)">1980 · Televizyon Çağı</button>
+        <button class="era-btn" onclick="setEra('2026', this)">2026 · Algoritma Akışı</button>
+      </div>
+      <div class="era-content" id="era-content"></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: LIVE CLASSROOM MINI QUIZ -->
+  <section class="slide" data-note="Sunumu monologla değil, sınıfa bu 2 kısa soruyu sorarak bitir! Hocalar sınıfı derse katan sunumlara bayılır.">
+    <div class="eyebrow">05 · Sınıfı Uyandıran Mini Test</div>
+    <h2 class="slide-title">Sence Adorno Buna Ne Derdi?</h2>
+    <p class="lead">Sunumu kapatmadan sınıfça 2 hızlı soruyu cevaplayalım — seçeneğe tıkla:</p>
+
+    <div class="quiz-wrap">
+      <div class="quiz-card">
+        <div class="quiz-q">1. Bir müzik uygulamasının herkese aynı hit listesini "Sana Özel" başlığıyla sunması hangi kavramdır?</div>
+        <div class="quiz-opts">
+          <button class="q-opt" onclick="answer(this, false, 'fb1', 'Özerk sanat, piyasa kalıplarını kıran özgün eserlerdir.')">A) Özerk Sanat</button>
+          <button class="q-opt" onclick="answer(this, true, 'fb1', 'Doğru! Adorno buna Sahte Bireyselleşme der: seri üretim ürün, kişiye özelmiş gibi paketlenir.')">B) Sahte Bireyselleşme</button>
+          <button class="q-opt" onclick="answer(this, false, 'fb1', 'Yabancılaşma daha geniş bir emek kavramıdır; buradaki özel taktik sahte bireyselleşmedir.')">C) Teknik Yeniden Üretim</button>
+        </div>
+        <div class="quiz-feedback" id="fb1"></div>
+      </div>
+
+      <div class="quiz-card">
+        <div class="quiz-q">2. Adorno &amp; Horkheimer'a göre kültür endüstrisi neden "rahatsız edici" sanat yerine kolay eğlence üretir?</div>
+        <div class="quiz-opts">
+          <button class="q-opt" onclick="answer(this, false, 'fb2', 'Tam tersi, amaç sanatı derinleştirmek değil tüketimi hızlandırmaktır.')">A) İzleyiciyi entelektüel olarak geliştirmek için</button>
+          <button class="q-opt" onclick="answer(this, false, 'fb2', 'Teknoloji yetersizliği değil, bilinçli bir ekonomik ve ideolojik tercihtir.')">B) Teknik imkanlar yetersiz olduğu için</button>
+          <button class="q-opt" onclick="answer(this, true, 'fb2', 'Doğru! Risksiz kâr elde etmek ve yorgun bireyi mevcut düzeni sorgulamadan oyalamak için.')">C) Risksiz kâr ve sorgulamayan pasif tüketici yaratmak için</button>
+        </div>
+        <div class="quiz-feedback" id="fb2"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="notes-drawer" id="notes">
+  <h5>SUNUM KONUŞMA NOTU</h5>
+  <p id="note-text"></p>
+</div>
+
+<footer class="bottombar">
+  <div class="dots" id="dots"></div>
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="go(cur - 1)">← Geri</button>
+    <button class="nav-btn" onclick="go(cur + 1)">İleri →</button>
+  </div>
+</footer>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsEl = document.getElementById('dots');
+  const counterEl = document.getElementById('counter');
+  const progEl = document.getElementById('prog');
+  const noteText = document.getElementById('note-text');
+  let cur = 0;
+
+  slides.forEach((_, idx) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (idx === 0 ? ' active' : '');
+    d.onclick = () => go(idx);
+    dotsEl.appendChild(d);
+  });
+
+  function go(n) {
+    if (n < 0 || n >= slides.length) return;
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('active');
+    cur = n;
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('active');
+    counterEl.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    progEl.style.width = `${((cur + 1) / slides.length) * 100}%`;
+    noteText.textContent = slides[cur].dataset.note || '';
+  }
+
+  function toggleNotes() { document.getElementById('notes').classList.toggle('open'); }
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    else document.exitFullscreen().catch(()=>{});
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(cur + 1);
+    else if (e.key === 'ArrowLeft') go(cur - 1);
+    else if (e.key.toLowerCase() === 'n') toggleNotes();
+    else if (e.key.toLowerCase() === 'f') toggleFS();
+  });
+
+  // Slide 3: Culture Factory Data
+  const SECTORS = {
+    cinema: {
+      c1: 'İlk 5 dakikada büyük kriz, ortada sahte ayrılık, sonda yeni sezona göz kırpan güvenli kapanış.',
+      c2: 'Kostüm, dönem veya başrol oyuncusu değişir; ama senaryo matematiği ve duygu ritmi %95 aynıdır.',
+      c3: 'İzleyici "sonraki bölüm 5 saniyede başlıyor" tuzağıyla düşünmeden tüketmeye devam eder.',
+      pct: 92, label: 'FORMÜL BENZERLİĞİ'
+    },
+    music: {
+      c1: 'İlk 15 saniyede nakarat kancası, 2:30 dakika süre sınırı, TikTok\'ta 15 sn kesilebilecek ritim.',
+      c2: 'Farklı sanatçı isimleri ve kapak tasarımları; ama aynı 4 akor dizilimi ve benzer prodüksiyon.',
+      c3: 'Müzik dinlenen bir sanat değil, çalışırken arka planda akan dikkat dağıtıcı bir fona dönüşür.',
+      pct: 88, label: 'AKOR & YAPI STANDARTLAŞMASI'
+    },
+    social: {
+      c1: 'İlk 2 saniye şok cümlesi, hızlı kesmeler, aynı trend ses ve dopamin döngülü sonsuz kaydırma.',
+      c2: 'Milyonlarca "özgün içerik üreticisi" görünümü; aslında hepsi aynı viral şablonu kopyalar.',
+      c3: 'Kullanıcı ne izlediğini 3 dakika sonra unutur ama uygulamadan çıkamaz.',
+      pct: 96, label: 'ALGORİTMİK TEKTİPLEŞME'
+    }
+  };
+
+  function setSector(key, btn) {
+    document.querySelectorAll('.sector-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const d = SECTORS[key];
+    document.getElementById('factory-stage').innerHTML = `
+      <div class="factory-col">
+        <div class="factory-step">Aşama 01 · Standartlaşma</div>
+        <h4>Sabit Üretim Kalıbı</h4>
+        <p>${d.c1}</p>
+      </div>
+      <div class="factory-col">
+        <div class="factory-step">Aşama 02 · Ambalaj</div>
+        <h4>Sahte Bireyselleşme</h4>
+        <p>${d.c2}</p>
+      </div>
+      <div class="factory-col">
+        <div class="factory-step">Aşama 03 · Sonuç</div>
+        <h4>Pasif Tüketim</h4>
+        <p>${d.c3}</p>
+      </div>
+      <div class="meter-row">
+        <strong style="font-size:13px; letter-spacing:0.1em; color:var(--gold);">${d.label}</strong>
+        <div class="meter-bar"><div class="meter-fill" style="width:${d.pct}%"></div></div>
+        <strong style="font-family:Consolas,monospace; font-size:18px; color:var(--accent);">%${d.pct}</strong>
+      </div>`;
+  }
+
+  // Slide 5: Timeline Data
+  const ERAS = {
+    '1944': {
+      title: 'Radyo & Hollywood Stüdyoları',
+      desc: 'Adorno ve Horkheimer ABD\'de sürgündeyken ilk kez dev film stüdyolarının ve radyo ağlarının kültürü bir montaj hattına çevirdiğini gözlemledi. Tek merkezden milyonlara aynı içerik akıyordu.',
+      big: 'Tek Yönlü', lbl: 'Pasif dinleyici & izleyici çağı'
+    },
+    '1980': {
+      title: 'Televizyon & Prime-Time Rutini',
+      desc: 'Televizyon evin tam ortasına yerleşti. Boş zaman kavramı tamamen reklam kuşakları ve aynı saatte yayınlanan dizilerle standartlaştırıldı.',
+      big: '4+ Saat', lbl: 'Günlük ortalama ekran rutini'
+    },
+    '2026': {
+      title: 'Algoritmik Hiper-Standartlaşma',
+      desc: 'Bugün artık cebimizde taşıdığımız yapay zekâ destekli akışlar, "sana özel" hissi vererek aslında herkesi aynı viral kalıpların içine çekiyor. Adorno\'nun 1944 uyarısı tam olarak bugün zirvede.',
+      big: '7/24 Akış', lbl: 'Kişiselleştirilmiş kültür fabrikası'
+    }
+  };
+
+  function setEra(yr, btn) {
+    document.querySelectorAll('.era-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const e = ERAS[yr];
+    document.getElementById('era-content').innerHTML = `
+      <div>
+        <h3>${e.title}</h3>
+        <p>${e.desc}</p>
+      </div>
+      <div class="era-stat">
+        <div class="big">${e.big}</div>
+        <div class="lbl">${e.lbl}</div>
+      </div>`;
+  }
+
+  function answer(btn, isCorrect, fbId, msg) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.q-opt').forEach(b => { b.classList.remove('correct', 'wrong'); });
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    document.getElementById(fbId).textContent = msg;
+  }
+
+  // Init
+  noteText.textContent = slides[0].dataset.note;
+  setSector('cinema', document.querySelector('.sector-btn'));
+  setEra('1944', document.querySelector('.era-btn'));
+</script>
+</body>
+</html>

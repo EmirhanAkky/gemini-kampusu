@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enflasyon &amp; Paranın Zaman Değeri — İnteraktif İktisat Sunumu</title>
+<style>
+  :root {
+    --bg: #0D1117;
+    --card: #151B24;
+    --card2: #1B2330;
+    --paper: #FBF7EE;
+    --muted: #94A3B8;
+    --gold: #F5C451;
+    --accent: #E86A33;
+    --green: #22C55E;
+    --red: #EF4444;
+    --blue: #3B82F6;
+    --border: rgba(251, 247, 238, 0.11);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: var(--bg); color: var(--paper);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden; user-select: none;
+  }
+
+  /* Ambient animated canvas behind cover & chrome */
+  #bg-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; opacity: 0.45;
+  }
+
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 58px; padding: 0 34px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13, 17, 23, 0.82); backdrop-filter: blur(10px);
+    z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: var(--gold);
+  }
+  .pulse-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 12px var(--green); animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.6; } }
+
+  .top-right { display: flex; align-items: center; gap: 10px; }
+  .pill {
+    background: rgba(251,247,238,0.06); border: 1px solid var(--border);
+    color: var(--paper); padding: 6px 14px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .pill:hover { border-color: var(--gold); background: rgba(245,196,81,0.14); }
+  .counter { font-family: Consolas, monospace; font-size: 13.5px; font-weight: 700; color: var(--muted); padding: 0 6px; }
+
+  .progress-track { position: fixed; top: 58px; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.06); z-index: 21; }
+  .progress-fill { height: 100%; width: 16.6%; background: linear-gradient(90deg, var(--accent), var(--gold), var(--green)); transition: width 0.45s cubic-bezier(0.22,1,0.36,1); }
+
+  .deck { position: relative; width: 100%; height: 100%; z-index: 2; }
+  .slide {
+    position: absolute; inset: 62px 0 64px 0;
+    padding: 26px 56px; max-width: 1340px; margin: 0 auto;
+    display: flex; flex-direction: column; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transform: translateY(22px) scale(0.985);
+    transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22,1,0.36,1);
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+  .eyebrow {
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.18em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 10px;
+  }
+  h1.hero {
+    font-family: Georgia, serif; font-size: clamp(44px, 5.8vw, 78px);
+    line-height: 1.05; font-weight: 800; letter-spacing: -0.02em;
+  }
+  h1.hero span { color: var(--gold); font-style: italic; }
+  h2.title {
+    font-family: Georgia, serif; font-size: clamp(28px, 3.4vw, 46px);
+    line-height: 1.12; font-weight: 800; margin-bottom: 8px;
+  }
+  .lead { font-size: 17.5px; line-height: 1.5; color: #C6D0DF; max-width: 820px; }
+
+  /* Buttons */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--accent), #C94E1E);
+    color: var(--paper); border: none; padding: 13px 26px; border-radius: 12px;
+    font-size: 15.5px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 10px 26px rgba(232,106,51,0.32); transition: transform 0.18s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-secondary {
+    background: rgba(251,247,238,0.08); border: 1.5px solid var(--border);
+    color: var(--paper); padding: 12px 20px; border-radius: 12px;
+    font-size: 14.5px; font-weight: 700; cursor: pointer; transition: all 0.18s;
+  }
+  .btn-secondary:hover { border-color: var(--gold); background: rgba(245,196,81,0.12); }
+
+  /* Slide 1 */
+  .cover-grid { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 44px; align-items: center; }
+  .live-ticker {
+    background: var(--card); border: 1.5px solid rgba(245,196,81,0.32);
+    border-radius: 20px; padding: 28px; box-shadow: 0 24px 56px rgba(0,0,0,0.45);
+  }
+  .ticker-head { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: var(--gold); margin-bottom: 14px; }
+  .ticker-val {
+    font-family: Consolas, monospace; font-size: 56px; font-weight: 900;
+    color: var(--red); line-height: 1; margin-bottom: 10px;
+  }
+  .ticker-bar-bg { height: 14px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin: 14px 0; }
+  .ticker-bar { height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition: width 0.12s linear; }
+  .ticker-sub { font-size: 14px; color: var(--muted); line-height: 1.45; }
+
+  /* Slide 2: Money Supply Physics Canvas */
+  .sim-panel {
+    margin-top: 16px; background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 18px 22px;
+  }
+  .sim-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .stat-badges { display: flex; gap: 12px; }
+  .stat-pill {
+    background: var(--card2); border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 12px; font-size: 14px; font-weight: 700;
+  }
+  .stat-pill strong { font-family: Consolas, monospace; font-size: 18px; margin-left: 6px; }
+  canvas.stage {
+    width: 100%; height: 370px; display: block; border-radius: 14px;
+    background: #0B0F15; border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Slide 3: Basket Shrink Simulator */
+  .basket-layout { margin-top: 18px; display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 24px; align-items: stretch; }
+  .controls-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 24px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  }
+  .slider-group label { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .slider-group label span { font-family: Consolas, monospace; color: var(--gold); font-size: 18px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); height: 8px; cursor: pointer; }
+  .power-readout {
+    background: rgba(239,68,68,0.12); border: 1.5px solid rgba(239,68,68,0.35);
+    border-radius: 14px; padding: 18px; text-align: center;
+  }
+  .power-readout .num { font-family: Consolas, monospace; font-size: 42px; font-weight: 900; color: #FCA5A5; }
+  .power-readout .cap { font-size: 13.5px; color: #CBD5E1; margin-top: 4px; font-weight: 600; }
+
+  .basket-grid {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 22px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .basket-item {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .item-emoji { font-size: 54px; transition: transform 0.35s cubic-bezier(0.22,1,0.36,1); line-height: 1.1; }
+  .item-name { font-size: 15px; font-weight: 800; margin-top: 8px; }
+  .item-price { font-family: Consolas, monospace; font-size: 15px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+  .item-loss { font-size: 12px; color: #FCA5A5; font-weight: 700; margin-top: 2px; }
+
+  /* Slide 4: Live Race Chart */
+  .race-legend { display: flex; gap: 18px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
+  .leg { display: flex; align-items: center; gap: 7px; }
+  .leg-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+  /* Slide 5: Formula Playground */
+  .formula-bar {
+    margin: 14px 0 18px; background: rgba(245,196,81,0.1); border: 1.5px solid rgba(245,196,81,0.35);
+    border-radius: 14px; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .formula-eq { font-family: Georgia, serif; font-size: 26px; font-weight: 800; color: var(--gold); }
+  .fv-layout { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 24px; }
+
+  /* Slide 6: Quiz */
+  .quiz-grid { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .q-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 22px 24px; }
+  .q-title { font-size: 18px; font-weight: 800; line-height: 1.4; margin-bottom: 14px; }
+  .q-opts { display: flex; flex-direction: column; gap: 9px; }
+  .q-btn {
+    text-align: left; background: rgba(255,255,255,0.04); border: 1.5px solid var(--border);
+    color: var(--paper); padding: 11px 15px; border-radius: 11px;
+    font-size: 14.5px; font-weight: 600; cursor: pointer; transition: all 0.18s;
+  }
+  .q-btn:hover { border-color: var(--gold); background: rgba(245,196,81,0.08); }
+  .q-btn.ok { background: rgba(34,197,94,0.2); border-color: var(--green); color: #BBF7D0; }
+  .q-btn.no { background: rgba(239,68,68,0.2); border-color: var(--red); color: #FECACA; }
+  .q-fb { margin-top: 12px; font-size: 13.5px; line-height: 1.45; min-height: 38px; color: var(--gold); font-weight: 600; }
+
+  /* Bottom bar & Notes */
+  .bottombar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 60px; padding: 0 34px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--border); background: rgba(13,17,23,0.84); backdrop-filter: blur(10px); z-index: 20;
+  }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 99px; background: rgba(251,247,238,0.22); cursor: pointer; transition: all 0.25s; }
+  .dot.active { width: 32px; background: var(--gold); }
+  .nav-btns { display: flex; gap: 10px; }
+  .nav-btn {
+    background: rgba(251,247,238,0.08); border: 1px solid var(--border);
+    color: var(--paper); padding: 8px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+  .notes {
+    position: fixed; right: 26px; bottom: 72px; width: 370px;
+    background: var(--paper); color: #16181D; border-radius: 14px; padding: 16px 18px;
+    box-shadow: 0 18px 46px rgba(0,0,0,0.45); border: 2px solid var(--accent);
+    display: none; z-index: 30;
+  }
+  .notes.open { display: block; }
+  .notes h5 { font-size: 11.5px; font-weight: 900; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 6px; }
+  .notes p { font-size: 13.5px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="pulse-dot"></span>
+    <span>İŞLETME &amp; İKTİSAT · CANLI SİMÜLASYONLU SUNUM</span>
+  </div>
+  <div class="top-right">
+    <span class="counter" id="counter">01 / 06</span>
+    <button class="pill" onclick="toggleNotes()">Konuşma Notu (N)</button>
+    <button class="pill" onclick="toggleFS()">Tam Ekran (F)</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+
+<main class="deck">
+
+  <!-- SLIDE 1: ANIMATED COVER -->
+  <section class="slide active" data-note="Açılışta sağdaki canlı sayaç 100 TL'nin 5 yılda nasıl eridiğini gösteriyor. Sınıfa sor: '5 yıl önce 100 TL ile kaç kahve alıyorduk, bugün kaç tane?'">
+    <div class="cover-grid">
+      <div>
+        <div class="eyebrow">Makroekonomi &amp; Finans Temelleri</div>
+        <h1 class="hero">Enflasyon &amp;<br><span>Paranın Zaman Değeri</span></h1>
+        <p class="lead" style="margin-top:18px;">
+          Cebindeki 100 TL aynı 100 TL gibi görünür — ama zaman aktıkça <strong>alım gücü sessizce erir</strong>. Gel, bunu canlı simülasyonlarla görelim.
+        </p>
+        <div style="margin-top:28px; display:flex; gap:12px; align-items:center;">
+          <button class="btn-primary" onclick="go(1)">Simülasyona Başla →</button>
+          <span style="font-size:13px; color:var(--muted); font-weight:600;">Klavye: ← / → · Tam Ekran: F</span>
+        </div>
+      </div>
+      <div class="live-ticker">
+        <div class="ticker-head">CANLI ÖNİZLEME · %35 ENFLASYONDA 100 TL</div>
+        <div class="ticker-val" id="cover-val">100.0 TL</div>
+        <div class="ticker-bar-bg"><div class="ticker-bar" id="cover-bar"></div></div>
+        <div class="ticker-sub" id="cover-sub">Yıl 0 — Başlangıç alım gücü (%100)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: LIVE MONEY PRINTING PHYSICS SIMULATION -->
+  <section class="slide" data-note="Sınıfta '+ Para Bas' butonuna 3-4 kez bas! Mal sayısı sabitken para miktarı arttıkça fiyat etiketinin nasıl fırladığını canlı izlet.">
+    <div class="eyebrow">01 · Canlı Fizik Simülasyonu</div>
+    <h2 class="title">Para Arzı Artarsa Fiyatlar Neden Fırlar?</h2>
+    <p class="lead">Ekonomide üretilen mal sayısı sabitken (6 ürün) piyasaya yeni para sürüldüğünde ne olur? <strong>"+ Para Bas"</strong> butonuna bas ve gör:</p>
+
+    <div class="sim-panel">
+      <div class="sim-toolbar">
+        <div style="display:flex; gap:10px;">
+          <button class="btn-primary" onclick="printMoney()">💵 + Para Bas (Merkez Bankası)</button>
+          <button class="btn-secondary" onclick="resetMoney()">↺ Sıfırla</button>
+        </div>
+        <div class="stat-badges">
+          <div class="stat-pill">Para Arzı: <strong id="m-supply" style="color:var(--green);">600 ₺</strong></div>
+          <div class="stat-pill">1 Ürün Fiyatı: <strong id="m-price" style="color:var(--gold);">100 ₺</strong></div>
+          <div class="stat-pill">Enflasyon: <strong id="m-inf" style="color:var(--red);">%0</strong></div>
+        </div>
+      </div>
+      <canvas id="money-canvas" class="stage" width="1180" height="370"></canvas>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: SHRINKING SHOPPING BASKET -->
+  <section class="slide" data-note="Sürgüleri kaydırarak %10, %35 ve %60 enflasyon senaryolarını kıyasla. Öğrencilerin en iyi anladığı örnek: kahve ve kira!">
+    <div class="eyebrow">02 · İnteraktif Sepet Simülatörü</div>
+    <h2 class="title">1.000 TL'nin Alım Gücü Nasıl Küçülür?</h2>
+    <p class="lead">Enflasyon oranını ve süreyi kaydır — bugünkü <strong>1.000 TL</strong> ile gelecekte sepetin ne kadarının dolacağını anlık gör:</p>
+
+    <div class="basket-layout">
+      <div class="controls-card">
+        <div class="slider-group">
+          <label>Yıllık Enflasyon Oranı <span id="lbl-inf">%35</span></label>
+          <input type="range" id="sl-inf" min="5" max="80" value="35" oninput="updateBasket()">
+        </div>
+        <div class="slider-group">
+          <label>Geçen Süre <span id="lbl-yr">5 Yıl</span></label>
+          <input type="range" id="sl-yr" min="1" max="12" value="5" oninput="updateBasket()">
+        </div>
+        <div class="power-readout">
+          <div class="num" id="real-power">223 TL</div>
+          <div class="cap" id="real-cap">5 yıl sonra bugünkü 1.000 TL'nin reel alım gücü (%78 eridi!)</div>
+        </div>
+      </div>
+
+      <div class="basket-grid" id="basket-grid"></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: LIVE 10-YEAR RACE CHART -->
+  <section class="slide" data-note="'Yarışı Başlat' butonuna bas! Kırmızı çizgi nakitte bekleyeni, yeşil çizgi bileşik getiriyi canlı yarıştırıyor.">
+    <div class="eyebrow">03 · Canlı 10 Yıllık Yarış Grafiği</div>
+    <h2 class="title">Nakitte Beklemek vs. Bileşik Getiri</h2>
+    <p class="lead">Bugün elinde <strong>10.000 TL</strong> var. %30 enflasyon ortamında 10 yıl sonunda 3 farklı tercihin reel sonucu:</p>
+
+    <div class="sim-panel">
+      <div class="sim-toolbar">
+        <div style="display:flex; gap:10px;">
+          <button class="btn-primary" onclick="startRace()">▶ 10 Yıllık Yarışı Başlat</button>
+          <button class="btn-secondary" onclick="resetRace()">↺ Başa Al</button>
+        </div>
+        <div class="race-legend">
+          <span class="leg"><span class="leg-dot" style="background:var(--green);"></span>Bileşik Yatırım (+%45/yıl)</span>
+          <span class="leg"><span class="leg-dot" style="background:var(--gold);"></span>Enflasyon Koruması (+%30/yıl)</span>
+          <span class="leg"><span class="leg-dot" style="background:var(--red);"></span>Yastık Altı Nakit (%0)</span>
+        </div>
+      </div>
+      <canvas id="race-canvas" class="stage" width="1180" height="370"></canvas>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: INTERACTIVE TIME VALUE OF MONEY FORMULA -->
+  <section class="slide" data-note="Finans dersinin en temel formülünü (FV = PV × (1+r)^n) ezberletmek yerine canlı hesaplayıcıyla gösteriyoruz. Yıl sürgüsünü 5'ten 15'e çekip üssel sıçramayı vurgula!">
+    <div class="eyebrow">04 · Paranın Zaman Değeri Formülü</div>
+    <h2 class="title">Üniversitede Erken Başlamanın Matematiği</h2>
+
+    <div class="formula-bar">
+      <div class="formula-eq">FV = PV × (1 + r)<sup>n</sup></div>
+      <div style="font-size:14.5px; color:#CBD5E1; font-weight:600;">
+        <strong>FV:</strong> Gelecek Değer · <strong>PV:</strong> Bugünkü Değer · <strong>r:</strong> Reel Getiri · <strong>n:</strong> Yıl
+      </div>
+    </div>
+
+    <div class="fv-layout">
+      <div class="controls-card">
+        <div class="slider-group">
+          <label>Başlangıç Tutarı (PV) <span id="fv-pv-lbl">10.000 TL</span></label>
+          <input type="range" id="fv-pv" min="1000" max="50000" step="1000" value="10000" oninput="drawFV()">
+        </div>
+        <div class="slider-group">
+          <label>Yıllık Reel Getiri (r) <span id="fv-r-lbl">%15</span></label>
+          <input type="range" id="fv-r" min="4" max="30" value="15" oninput="drawFV()">
+        </div>
+        <div class="slider-group">
+          <label>Yatırım Süresi (n) <span id="fv-n-lbl">10 Yıl</span></label>
+          <input type="range" id="fv-n" min="1" max="20" value="10" oninput="drawFV()">
+        </div>
+      </div>
+      <div class="sim-panel" style="margin-top:0; display:flex; flex-direction:column; justify-content:center;">
+        <canvas id="fv-canvas" width="640" height="310" style="width:100%; height:310px; display:block;"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: LIVE CLASSROOM QUIZ -->
+  <section class="slide" data-note="Sunumu kapatmadan sınıfa bu 2 gerçek hayat sorusunu sor; özellikle 2. sorudaki Fisher denklemi / reel getiri tuzağı hocaların çok hoşuna gider.">
+    <div class="eyebrow">05 · Canlı Sınıf Testi</div>
+    <h2 class="title">Finansal Sezgini Test Et!</h2>
+    <p class="lead">Sınıfça 2 kısa soruyu cevaplayıp sunumu kapatalım — seçeneğe tıkla:</p>
+
+    <div class="quiz-grid">
+      <div class="q-card">
+        <div class="q-title">1. Yıllık enflasyon %40 iken; bugün 10.000 TL almak mı, 1 yıl sonra 13.000 TL almak mı daha kârlıdır?</div>
+        <div class="q-opts">
+          <button class="q-btn" onclick="quizAns(this, true, 'qfb1', 'Doğru! Bugünkü 10.000 TL\'nin 1 yıl sonraki enflasyon karşılığı 14.000 TL\'dir. 13.000 TL reel olarak 1.000 TL kayıptır.')">A) Bugün 10.000 TL almak</button>
+          <button class="q-btn" onclick="quizAns(this, false, 'qfb1', 'Nominal olarak 3.000 TL fazla görünür ama %40 enflasyonda bugünkü 10.000 TL\'nin alım gücü 14.000 TL\'ye eşittir!')">B) 1 yıl sonra 13.000 TL almak</button>
+          <button class="q-btn" onclick="quizAns(this, false, 'qfb1', 'Eşit olması için 1 yıl sonra en az 14.000 TL verilmesi gerekirdi.')">C) İkisi de aynı değere sahiptir</button>
+        </div>
+        <div class="q-fb" id="qfb1"></div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-title">2. Enflasyon %50 iken paranı %40 faizli mevduata koyarsan yıl sonunda reel durumun ne olur?</div>
+        <div class="q-opts">
+          <button class="q-btn" onclick="quizAns(this, false, 'qfb2', 'Bu sadece nominal kazançtır; enflasyon fiyat etiketlerini %50 artırdığı için alım gücün düşmüştür.')">A) %40 zenginleşmiş olursun</button>
+          <button class="q-btn" onclick="quizAns(this, true, 'qfb2', 'Doğru! Nominal getiri enflasyonun altında kaldığı için reel getiri negatiftir (yaklaşık -%6.7 alım gücü kaybı).')">B) Nominal paran artar ama reel olarak fakirleşirsin</button>
+          <button class="q-btn" onclick="quizAns(this, false, 'qfb2', 'Enflasyondan tamamen korunmak için getirinin en az %50 olması gerekirdi.')">C) Alım gücünü tam korumuş olursun</button>
+        </div>
+        <div class="q-fb" id="qfb2"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="notes" id="notes">
+  <h5>KONUŞMA NOTU</h5>
+  <p id="note-text"></p>
+</div>
+
+<footer class="bottombar">
+  <div class="dots" id="dots"></div>
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="go(cur - 1)">← Geri</button>
+    <button class="nav-btn" onclick="go(cur + 1)">İleri →</button>
+  </div>
+</footer>
+
+<script>
+  // ================= NAVIGATION =================
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsEl = document.getElementById('dots');
+  const counterEl = document.getElementById('counter');
+  const progEl = document.getElementById('prog');
+  const noteText = document.getElementById('note-text');
+  let cur = 0;
+
+  slides.forEach((_, idx) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (idx === 0 ? ' active' : '');
+    d.onclick = () => go(idx);
+    dotsEl.appendChild(d);
+  });
+
+  function go(n) {
+    if (n < 0 || n >= slides.length) return;
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('active');
+    cur = n;
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('active');
+    counterEl.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    progEl.style.width = `${((cur + 1) / slides.length) * 100}%`;
+    noteText.textContent = slides[cur].dataset.note || '';
+    if (cur === 3 && raceT === 0) startRace();
+    if (cur === 4) drawFV();
+  }
+
+  function toggleNotes() { document.getElementById('notes').classList.toggle('open'); }
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    else document.exitFullscreen().catch(()=>{});
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(cur + 1);
+    else if (e.key === 'ArrowLeft') go(cur - 1);
+    else if (e.key.toLowerCase() === 'n') toggleNotes();
+    else if (e.key.toLowerCase() === 'f') toggleFS();
+  });
+
+  // ================= AMBIENT FLOATING ₺ PARTICLES =================
+  const bgC = document.getElementById('bg-canvas');
+  const bgG = bgC.getContext('2d');
+  let bgParts = [];
+  function resizeBg() {
+    bgC.width = window.innerWidth; bgC.height = window.innerHeight;
+    if (!bgParts.length) {
+      for (let i = 0; i < 28; i++) {
+        bgParts.push({
+          x: Math.random() * bgC.width, y: Math.random() * bgC.height,
+          vy: -0.35 - Math.random() * 0.55, sz: 14 + Math.random() * 20,
+          op: 0.08 + Math.random() * 0.16, ph: Math.random() * 6.28
+        });
+      }
+    }
+  }
+  window.addEventListener('resize', resizeBg); resizeBg();
+
+  // ================= SLIDE 1: LIVE EROSION TICKER =================
+  let coverPhase = 0;
+
+  // ================= SLIDE 2: LIVE MONEY PRINTING PHYSICS =================
+  const mC = document.getElementById('money-canvas');
+  const mG = mC.getContext('2d');
+  let moneySupply = 600;
+  let bills = [];
+  const goods = ['☕','📚','🍔','🎧','👟','💻'];
+
+  function spawnBills(count) {
+    for (let i = 0; i < count; i++) {
+      bills.push({
+        x: 680 + Math.random() * 60, y: 120 + Math.random() * 30,
+        vx: 3.5 + Math.random() * 6.5, vy: -3 - Math.random() * 4,
+        rot: (Math.random() - 0.5) * 0.6, vrot: (Math.random() - 0.5) * 0.12,
+        settled: false
+      });
+    }
+  }
+  function updateMoneyHUD() {
+    const price = Math.round(moneySupply / 6);
+    const inf = Math.round(((price - 100) / 100) * 100);
+    document.getElementById('m-supply').textContent = `${moneySupply.toLocaleString('tr-TR')} ₺`;
+    document.getElementById('m-price').textContent = `${price.toLocaleString('tr-TR')} ₺`;
+    document.getElementById('m-inf').textContent = `%${inf}`;
+  }
+  function printMoney() {
+    moneySupply += 300;
+    spawnBills(10);
+    updateMoneyHUD();
+  }
+  function resetMoney() {
+    moneySupply = 600;
+    bills = [];
+    for (let i = 0; i < 12; i++) {
+      bills.push({ x: 740 + Math.random() * 360, y: 290 + Math.random() * 45, vx: 0, vy: 0, rot: (Math.random() - 0.5) * 0.35, vrot: 0, settled: true });
+    }
+    updateMoneyHUD();
+  }
+  resetMoney();
+
+  function drawMoneySim(ts) {
+    mG.clearRect(0, 0, mC.width, mC.height);
+
+    // Left Zone: Fixed 6 Goods
+    mG.fillStyle = 'rgba(255,255,255,0.03)';
+    mG.strokeStyle = 'rgba(251,247,238,0.12)'; mG.lineWidth = 2;
+    mG.beginPath(); mG.roundRect(24, 24, 520, 322, 16); mG.fill(); mG.stroke();
+    mG.fillStyle = '#94A3B8'; mG.font = '800 15px "Segoe UI", sans-serif'; mG.textAlign = 'left';
+    mG.fillText('SABİT ÜRETİM (6 ÜRÜN)', 46, 56);
+
+    const price = Math.round(moneySupply / 6);
+    goods.forEach((em, idx) => {
+      const gx = 98 + (idx % 3) * 165;
+      const gy = 138 + Math.floor(idx / 3) * 135;
+      const bob = Math.sin(ts * 0.003 + idx) * 4;
+      mG.fillStyle = '#1B2330'; mG.strokeStyle = 'rgba(245,196,81,0.35)'; mG.lineWidth = 2;
+      mG.beginPath(); mG.roundRect(gx - 58, gy - 46 + bob, 116, 102, 14); mG.fill(); mG.stroke();
+      mG.font = '38px "Segoe UI Emoji", sans-serif'; mG.textAlign = 'center';
+      mG.fillText(em, gx, gy + 4 + bob);
+      mG.fillStyle = price > 150 ? '#FCA5A5' : '#F5C451';
+      mG.font = '900 16px Consolas, monospace';
+      mG.fillText(`${price} ₺`, gx, gy + 38 + bob);
+    });
+
+    // Center Arrow + Printer Box
+    mG.fillStyle = '#1F2937'; mG.strokeStyle = '#E86A33'; mG.lineWidth = 2.5;
+    mG.beginPath(); mG.roundRect(574, 118, 126, 124, 14); mG.fill(); mG.stroke();
+    mG.fillStyle = '#FBF7EE'; mG.font = '800 13px "Segoe UI", sans-serif'; mG.textAlign = 'center';
+    mG.fillText('MERKEZ', 637, 154);
+    mG.fillText('BANKASI', 637, 174);
+    mG.font = '30px "Segoe UI Emoji", sans-serif'; mG.fillText('🖨️', 637, 214);
+
+    // Right Zone: Floating / Falling Banknotes
+    mG.fillStyle = 'rgba(34,197,94,0.04)';
+    mG.strokeStyle = 'rgba(34,197,94,0.22)'; mG.lineWidth = 2;
+    mG.beginPath(); mG.roundRect(728, 24, 428, 322, 16); mG.fill(); mG.stroke();
+    mG.fillStyle = '#86EFAC'; mG.font = '800 15px "Segoe UI", sans-serif'; mG.textAlign = 'left';
+    mG.fillText(`PİYASADAKİ PARA (${bills.length} BANKNOT)`, 750, 56);
+
+    for (const b of bills) {
+      if (!b.settled) {
+        b.x += b.vx; b.y += b.vy; b.vy += 0.36; b.rot += b.vrot;
+        if (b.x > 1110) { b.x = 1110; b.vx *= -0.45; }
+        if (b.x < 756) { b.x = 756; b.vx *= -0.45; }
+        if (b.y > 316) { b.y = 316 - Math.random() * 16; b.vy = 0; b.vx *= 0.2; b.settled = true; }
+      }
+      mG.save(); mG.translate(b.x, b.y); mG.rotate(b.rot);
+      mG.fillStyle = '#1E7E4A'; mG.strokeStyle = '#86EFAC'; mG.lineWidth = 1.8;
+      mG.beginPath(); mG.roundRect(-24, -12, 48, 24, 4); mG.fill(); mG.stroke();
+      mG.fillStyle = '#FBF7EE'; mG.font = '900 12px Consolas, monospace'; mG.textAlign = 'center'; mG.textBaseline = 'middle';
+      mG.fillText('50 ₺', 0, 1);
+      mG.restore();
+    }
+  }
+
+  // ================= SLIDE 3: BASKET SHRINK SIMULATOR =================
+  const basketItems = [
+    { em: '☕', name: 'Kampüs Kahvesi', base: 140 },
+    { em: '🍔', name: 'Öğle Menüsü', base: 260 },
+    { em: '📚', name: 'Ders Kitabı', base: 320 },
+    { em: '🚌', name: 'Aylık Ulaşım', base: 280 },
+  ];
+  function updateBasket() {
+    const inf = +document.getElementById('sl-inf').value;
+    const yr = +document.getElementById('sl-yr').value;
+    document.getElementById('lbl-inf').textContent = `%${inf}`;
+    document.getElementById('lbl-yr').textContent = `${yr} Yıl`;
+
+    const factor = Math.pow(1 + inf / 100, yr);
+    const real = Math.round(1000 / factor);
+    const loss = Math.round((1 - real / 1000) * 100);
+    document.getElementById('real-power').textContent = `${real} TL`;
+    document.getElementById('real-cap').textContent = `${yr} yıl sonra bugünkü 1.000 TL'nin reel alım gücü (%${loss} eridi!)`;
+
+    const scale = Math.max(0.36, Math.pow(real / 1000, 0.52));
+    document.getElementById('basket-grid').innerHTML = basketItems.map(it => {
+      const future = Math.round(it.base * factor);
+      return `
+        <div class="basket-item">
+          <div class="item-emoji" style="transform:scale(${scale.toFixed(2)})">${it.em}</div>
+          <div class="item-name">${it.name}</div>
+          <div class="item-price">${it.base} TL → ${future.toLocaleString('tr-TR')} TL</div>
+          <div class="item-loss">Aynı parayla %${100 - loss} kadarını alabilirsin</div>
+        </div>`;
+    }).join('');
+  }
+  updateBasket();
+
+  // ================= SLIDE 4: LIVE 10-YEAR RACE CHART =================
+  const rC = document.getElementById('race-canvas');
+  const rG = rC.getContext('2d');
+  let raceT = 0, racing = false;
+  function startRace() { raceT = 0; racing = true; }
+  function resetRace() { raceT = 0; racing = false; }
+
+  function drawRace() {
+    if (racing) {
+      raceT = Math.min(1, raceT + 0.008);
+      if (raceT >= 1) racing = false;
+    }
+    rG.clearRect(0, 0, rC.width, rC.height);
+    const padL = 88, padR = 175, padT = 36, padB = 46;
+    const gw = rC.width - padL - padR, gh = rC.height - padT - padB;
+
+    // Grid lines
+    rG.strokeStyle = 'rgba(255,255,255,0.08)'; rG.lineWidth = 1.5;
+    rG.fillStyle = '#94A3B8'; rG.font = '700 13px Consolas, monospace'; rG.textAlign = 'right';
+    const maxVal = 36000;
+    for (let v = 0; v <= 30000; v += 10000) {
+      const y = padT + gh - (v / maxVal) * gh;
+      rG.beginPath(); rG.moveTo(padL, y); rG.lineTo(padL + gw, y); rG.stroke();
+      rG.fillText(`${v / 1000}K ₺`, padL - 12, y + 5);
+    }
+    rG.textAlign = 'center';
+    for (let yr = 0; yr <= 10; yr += 2) {
+      const x = padL + (yr / 10) * gw;
+      rG.fillText(`Yıl ${yr}`, x, padT + gh + 26);
+    }
+
+    const curves = [
+      { col: '#EF4444', label: 'Nakit', fn: y => 10000 / Math.pow(1.30, y) },
+      { col: '#F5C451', label: 'Koruma', fn: y => 10000 },
+      { col: '#22C55E', label: 'Yatırım', fn: y => 10000 * Math.pow(1.45 / 1.30, y) },
+    ];
+
+    const maxYr = Math.max(0.01, raceT * 10);
+    for (const c of curves) {
+      rG.strokeStyle = c.col; rG.lineWidth = 5; rG.lineCap = 'round'; rG.lineJoin = 'round';
+      rG.beginPath();
+      const steps = 80;
+      let lx = padL, ly = padT + gh;
+      for (let s = 0; s <= steps; s++) {
+        const yv = (s / steps) * maxYr;
+        const val = c.fn(yv);
+        lx = padL + (yv / 10) * gw;
+        ly = padT + gh - (val / maxVal) * gh;
+        if (s === 0) rG.moveTo(lx, ly); else rG.lineTo(lx, ly);
+      }
+      rG.stroke();
+      // Glowing tip dot + value tag
+      rG.fillStyle = c.col;
+      rG.beginPath(); rG.arc(lx, ly, 7, 0, Math.PI * 2); rG.fill();
+      const endVal = Math.round(c.fn(maxYr));
+      rG.font = '900 15px Consolas, monospace'; rG.textAlign = 'left';
+      rG.fillText(`${c.label}: ${endVal.toLocaleString('tr-TR')} ₺`, lx + 14, ly + 5);
+    }
+  }
+
+  // ================= SLIDE 5: FV BAR VISUALIZER =================
+  function drawFV() {
+    const pv = +document.getElementById('fv-pv').value;
+    const r  = +document.getElementById('fv-r').value;
+    const n  = +document.getElementById('fv-n').value;
+    document.getElementById('fv-pv-lbl').textContent = `${pv.toLocaleString('tr-TR')} TL`;
+    document.getElementById('fv-r-lbl').textContent = `%${r}`;
+    document.getElementById('fv-n-lbl').textContent = `${n} Yıl`;
+
+    const c = document.getElementById('fv-canvas');
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+
+    const fv = Math.round(pv * Math.pow(1 + r / 100, n));
+    const gain = fv - pv;
+    const maxV = Math.max(fv * 1.15, 20000);
+
+    const padB = 46, padT = 46, gh = c.height - padB - padT;
+    const bars = [
+      { lbl: 'Bugünkü Anapara (PV)', val: pv, col: '#3B82F6', x: 140 },
+      { lbl: `${n} Yıl Sonra (FV)`, val: fv, col: '#22C55E', x: 420 },
+    ];
+    for (const b of bars) {
+      const bh = Math.max(12, (b.val / maxV) * gh);
+      const by = c.height - padB - bh;
+      g.fillStyle = b.col;
+      g.beginPath(); g.roundRect(b.x - 68, by, 136, bh, [12, 12, 0, 0]); g.fill();
+      g.fillStyle = '#FBF7EE'; g.font = '900 20px Consolas, monospace'; g.textAlign = 'center';
+      g.fillText(`${b.val.toLocaleString('tr-TR')} ₺`, b.x, by - 12);
+      g.fillStyle = '#CBD5E1'; g.font = '700 14px "Segoe UI", sans-serif';
+      g.fillText(b.lbl, b.x, c.height - 18);
+    }
+    g.fillStyle = '#F5C451'; g.font = '800 15px "Segoe UI", sans-serif'; g.textAlign = 'center';
+    g.fillText(`Bileşik Reel Kazanç: +${gain.toLocaleString('tr-TR')} TL (${(fv / pv).toFixed(1)}x)`, c.width / 2, 24);
+  }
+
+  // ================= SLIDE 6: QUIZ =================
+  function quizAns(btn, isOk, fbId, msg) {
+    btn.parentElement.querySelectorAll('.q-btn').forEach(b => b.classList.remove('ok', 'no'));
+    btn.classList.add(isOk ? 'ok' : 'no');
+    document.getElementById(fbId).textContent = msg;
+  }
+
+  // ================= MAIN 60 FPS ANIMATION LOOP =================
+  function tick(ts) {
+    // 1. Ambient floating ₺ background
+    bgG.clearRect(0, 0, bgC.width, bgC.height);
+    for (const p of bgParts) {
+      p.y += p.vy; p.x += Math.sin(ts * 0.001 + p.ph) * 0.25;
+      if (p.y < -30) { p.y = bgC.height + 30; p.x = Math.random() * bgC.width; }
+      bgG.fillStyle = `rgba(245, 196, 81, ${p.op})`;
+      bgG.font = `900 ${p.sz}px Georgia, serif`;
+      bgG.fillText('₺', p.x, p.y);
+    }
+
+    // 2. Cover live erosion ticker loop (0 -> 5 years)
+    if (cur === 0) {
+      coverPhase = (coverPhase + 0.006) % 1;
+      const yr = coverPhase * 5;
+      const val = 100 / Math.pow(1.35, yr);
+      document.getElementById('cover-val').textContent = `${val.toFixed(1)} TL`;
+      document.getElementById('cover-bar').style.width = `${val}%`;
+      document.getElementById('cover-sub').textContent = `Yıl ${yr.toFixed(1)} — Gerçek alım gücü (%${Math.round(val)})`;
+    }
+
+    // 3. Active canvas simulations
+    if (cur === 1) drawMoneySim(ts);
+    if (cur === 3) drawRace();
+
+    requestAnimationFrame(tick);
+  }
+
+  noteText.textContent = slides[0].dataset.note;
+  drawFV();
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>
