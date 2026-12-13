@@ -1,703 +1,736 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taht Oyunları Topkapı'da · Muhteşem Yüzyıl × Game of Thrones</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@500;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luna & Rıfkı — Öğrenci AI Örnek Projeler & Promptlar</title>
 <style>
-:root{
-  --cream:#f3e9d6; --cream2:#eadcc0; --ink:#6b1a1a; --ink2:#8e2b22; --ink3:#a8574a; --gold:#a8843a;
-  --deco:'Cinzel Decorative','Cinzel',Georgia,serif; --cap:'Cinzel',Georgia,serif; --body:'Alegreya',Georgia,serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#1b0e0b;font-family:var(--body);color:var(--ink)}
-#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;overflow:hidden;
-  background:
-   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .10 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-   radial-gradient(ellipse at 50% 45%,#f8f0e0 0%,#efe3cb 60%,#e3d2b2 100%);
-  box-shadow:0 0 80px rgba(0,0,0,.6)}
-svg .ink{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-svg .thin{fill:none;stroke:var(--ink);stroke-width:1.1}
-svg .hat{fill:url(#hatch);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
-svg .sol{fill:var(--ink);stroke:none}
-svg .crm{fill:var(--cream);stroke:var(--ink);stroke-width:2}
+  :root {
+    --bg: #F5EFE2;
+    --paper: #FBF7EE;
+    --ink: #1E1C1A;
+    --navy: #14213D;
+    --navy-soft: #2E4068;
+    --terracotta: #CF5F2E;
+    --green: #1B784E;
+    --green-soft: #E6F5EE;
+    --blue: #2563C8;
+    --blue-soft: #EEF4FC;
+    --gold: #FFD166;
+    --yellow-soft: #FFF8DB;
+    --red: #B8312A;
+    --border: rgba(30, 28, 26, 0.14);
+    --shadow: 0 12px 30px rgba(20, 33, 61, 0.10);
+  }
 
-/* slides */
-.slide{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s ease,transform .7s ease;transform:scale(1.015)}
-.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:none}
-.corner{position:absolute;width:300px;height:300px;pointer-events:none}
-.corner svg{width:100%;height:100%;overflow:visible}
-.c-tl{left:0;top:0}.c-tr{right:0;top:0;transform:scaleX(-1)}.c-bl{left:0;bottom:0;transform:scaleY(-1)}.c-br{right:0;bottom:0;transform:scale(-1,-1)}
-.corner.sm{width:200px;height:200px;opacity:.95}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(255, 209, 102, 0.22), transparent 36%),
+      radial-gradient(circle at 85% 20%, rgba(207, 95, 46, 0.12), transparent 34%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
 
-h1,h2,h3{font-family:var(--deco);font-weight:700;color:var(--ink);letter-spacing:.5px}
-h2.title{position:absolute;left:110px;top:70px;font-size:58px;line-height:1.05}
-h2.title small{display:block;font-family:var(--body);font-weight:500;font-size:26px;letter-spacing:0;margin-top:10px;color:var(--ink2);max-width:1000px}
-.lead{font-size:28px;line-height:1.35}
-.frag{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
-.frag.shown{opacity:1;transform:none}
-.fraghint{position:absolute;left:0;right:0;bottom:92px;text-align:center;font-family:var(--cap);font-size:16px;letter-spacing:3px;color:var(--ink3);opacity:.7;transition:opacity .4s;pointer-events:none;animation:pulse 2s infinite}
-.slide:has(.frag.shown) .fraghint{opacity:0;animation:none}
-@keyframes pulse{50%{opacity:.25}}
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+  }
 
-/* cover */
-#cover-svg{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:1000px;height:860px}
-.cover-hint{position:absolute;bottom:22px;width:100%;text-align:center;font-family:var(--cap);font-size:17px;letter-spacing:3px;color:var(--ink3)}
-canvas.fx{position:absolute;inset:0;pointer-events:none}
+  /* HERO */
+  .hero {
+    background: linear-gradient(145deg, #15213B 0%, #1F2E4D 65%, #2A3B60 100%);
+    color: var(--paper);
+    border-radius: 26px;
+    padding: 28px 24px 26px;
+    border: 3px solid var(--ink);
+    box-shadow: 0 16px 38px rgba(20, 33, 61, 0.24);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 75% 15%, rgba(255, 209, 102, 0.20), transparent 50%);
+    pointer-events: none;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-copy { flex: 1; min-width: 0; }
+  .pill-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 209, 102, 0.16);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .pill-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--terracotta);
+    box-shadow: 0 0 8px var(--terracotta);
+  }
+  .hero h1 {
+    font-size: clamp(26px, 4.5vw, 38px);
+    font-weight: 900;
+    line-height: 1.12;
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    color: rgba(251, 247, 238, 0.86);
+    font-size: 15px;
+    max-width: 520px;
+    margin-bottom: 18px;
+  }
+  .hero-mascots {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .mascot-slot {
+    width: 112px;
+    height: 112px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.35));
+    transition: transform 0.25s ease;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mascot-slot:hover { transform: translateY(-4px) scale(1.05); }
+  .mascot-slot.pop { animation: mascotPop 0.32s cubic-bezier(.22, 1.35, .36, 1); }
+  @keyframes mascotPop {
+    0% { transform: scale(0.86) rotate(-4deg); }
+    55% { transform: scale(1.12) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .mascot-slot svg { width: 100%; height: auto; pointer-events: none; }
 
-/* agenda */
-.targets{position:absolute;left:110px;right:110px;top:300px;display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
-.target{border-top:3px solid var(--ink);padding-top:22px;cursor:pointer;transition:transform .3s}
-.target:hover{transform:translateY(-6px)}
-.target .num{font-family:var(--deco);font-size:84px;line-height:1;color:var(--ink)}
-.target p{font-size:27px;line-height:1.3;margin-top:14px}
-.target i{display:block;font-size:20px;color:var(--ink3);margin-top:10px}
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+    border-color: var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+  .btn-ghost {
+    background: rgba(251, 247, 238, 0.12);
+    color: var(--paper);
+    border-color: rgba(251, 247, 238, 0.30);
+  }
+  .btn-ghost:hover { background: rgba(251, 247, 238, 0.20); }
+  .btn-primary {
+    background: var(--navy);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .btn-primary:hover { background: var(--navy-soft); }
+  .btn-outline {
+    background: var(--paper);
+    color: var(--navy);
+    border-color: var(--navy);
+  }
+  .btn-outline:hover { background: var(--blue-soft); }
+  .btn-green {
+    background: var(--green);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .btn-green:hover { filter: brightness(1.08); }
 
-/* flip cards */
-.cards{position:absolute;left:90px;right:90px;display:flex;gap:46px;justify-content:center}
-.flip{perspective:1600px;cursor:pointer;flex:0 0 auto}
-.flip .inner{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.3,.1,.2,1);transform-style:preserve-3d}
-.flip.on .inner{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 54px;background:rgba(243,233,214,.35)}
-.face.back{transform:rotateY(180deg);background:rgba(234,220,192,.55)}
-.face>svg.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.face h3{font-size:34px;line-height:1.1;margin-top:14px}
-.face p{font-size:21px;line-height:1.35;margin-top:12px}
-.face .tag{margin-top:16px;font-family:var(--cap);font-size:15px;letter-spacing:3px;color:var(--ink3);text-transform:uppercase}
-.face .icon{width:150px;height:150px}
-.face .medal{width:190px;height:190px}
-.flip-hint{position:absolute;bottom:34px;width:100%;text-align:center;font-family:var(--cap);letter-spacing:2px;font-size:17px;color:var(--ink3)}
+  /* FILTER TABS */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 22px 0 18px;
+  }
+  .tab {
+    background: var(--paper);
+    color: var(--navy-soft);
+    border: 2px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab:hover { border-color: var(--navy); color: var(--navy); }
+  .tab.active {
+    background: var(--navy);
+    color: var(--gold);
+    border-color: var(--ink);
+  }
 
-/* pyramid */
-#pyr{position:absolute;left:520px;top:250px;width:980px;height:600px}
-#pyr .tier{cursor:pointer}
-#pyr .tier path{transition:fill .4s}
-#pyr .tier:hover path{fill:#e2cfa9}
-#pyr .tier.on path{fill:var(--ink)}
-#pyr .tier text{font-family:var(--cap);font-weight:700;fill:var(--ink);transition:fill .4s;text-anchor:middle}
-#pyr .tier.on text{fill:var(--cream)}
-#pyr .tier .got{opacity:0;transition:opacity .5s}
-#pyr .tier.on .got{opacity:1}
-#pyr .tier.on .ott{opacity:.75}
-#pyr-throne{position:absolute;left:90px;top:300px;width:400px;height:480px}
+  /* SECTION HEADERS */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 26px 0 14px;
+    gap: 8px 12px;
+  }
+  .section-head h2 {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .count-pill {
+    font-size: 12px;
+    font-weight: 800;
+    background: var(--paper);
+    color: var(--navy-soft);
+    border: 1.5px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
 
-/* pair slides */
-.pair .medwrap{position:absolute;top:270px;width:330px;text-align:center}
-.pair .medwrap.l{left:70px}.pair .medwrap.r{right:70px}
-.pair .medal{width:300px;height:300px;transition:transform .5s}
-.pair .medal:hover{transform:rotate(-4deg) scale(1.04)}
-.pair .nm{font-family:var(--deco);font-weight:700;font-size:31px;line-height:1.1;margin-top:10px}
-.pair .hs{font-family:var(--cap);font-size:15px;letter-spacing:2.5px;color:var(--ink3);margin-top:6px;text-transform:uppercase}
-.pair .mid{position:absolute;left:440px;right:440px;top:265px}
-.pair .mid ul{list-style:none}
-.pair .mid li{font-size:25px;line-height:1.3;margin:0 0 16px;padding-left:34px;position:relative}
-.pair .mid li:before{content:"";position:absolute;left:4px;top:10px;width:13px;height:13px;background:var(--ink);transform:rotate(45deg)}
-.pair .mid li b{font-weight:700;color:var(--ink2)}
-.pair .mid .diff{margin-top:20px;border-top:1.5px dashed var(--ink3);padding-top:14px;font-size:21px;font-style:italic;color:var(--ink2)}
-.pair .vs{position:absolute;top:350px;width:100px;height:100px;opacity:.9}
-.pair .quote{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-family:var(--cap);font-size:23px;color:var(--ink2);letter-spacing:1px}
-.pair h2.title{left:0;right:0;text-align:center;top:64px;font-size:56px}
-.pair h2.title small{margin:10px auto 0;font-family:var(--cap);letter-spacing:4px;font-size:20px;text-transform:uppercase;color:var(--ink3)}
+  /* CARDS GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgba(20, 33, 61, 0.14);
+  }
+  .card.coming {
+    border-style: dashed;
+    background: rgba(251, 247, 238, 0.65);
+    opacity: 0.9;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .b-blue { background: var(--blue-soft); color: var(--blue); }
+  .b-green { background: var(--green-soft); color: var(--green); }
+  .b-terra { background: #FEF0E8; color: var(--terracotta); }
+  .b-navy { background: var(--navy); color: var(--gold); }
 
-/* match game */
-#game{position:absolute;left:150px;right:150px;top:250px;height:600px}
-#game .col{position:absolute;top:0;width:380px;display:flex;flex-direction:column;gap:9px}
-#game .col.l{left:0}#game .col.r{right:0}
-#game .chip{height:48px;border:2px solid var(--ink);display:flex;align-items:center;padding:0 18px;font-family:var(--cap);font-weight:700;font-size:21px;cursor:pointer;background:rgba(243,233,214,.7);transition:background .25s,color .25s,transform .2s;position:relative}
-#game .col.r .chip{justify-content:flex-end}
-#game .chip:hover{background:#e6d5b2}
-#game .chip.sel{background:var(--ink);color:var(--cream)}
-#game .chip.ok{background:var(--ink);color:var(--cream);cursor:default;border-color:var(--ink)}
-#game .chip.bad{animation:shake .4s}
-@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-#game svg#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#game .center{position:absolute;left:50%;top:150px;transform:translateX(-50%);text-align:center;width:340px}
-#game .score{font-family:var(--deco);font-size:70px;font-weight:900}
-#game .center p{font-size:20px;color:var(--ink3)}
-.btn{display:inline-block;margin:8px 5px 0;padding:9px 18px;border:2px solid var(--ink);font-family:var(--cap);font-weight:700;font-size:16px;letter-spacing:1px;color:var(--ink);background:transparent;cursor:pointer;transition:.25s}
-.btn:hover{background:var(--ink);color:var(--cream)}
+  .card h3 {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1.25;
+  }
+  .card p {
+    font-size: 14px;
+    color: var(--navy-soft);
+    flex: 1;
+  }
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .feature-list li {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: #EFE7D6;
+    padding: 4px 9px;
+    border-radius: 7px;
+  }
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .card-actions .btn { flex: 1; min-width: 125px; padding: 10px 14px; font-size: 13.5px; }
 
-/* network */
-#net{position:absolute;left:40px;top:215px;width:1080px;height:630px}
-#net .edge line{stroke:var(--ink3);stroke-width:2;transition:stroke .3s,stroke-width .3s,opacity .3s}
-#net .edge text{font-family:var(--body);font-style:italic;font-size:15px;fill:var(--ink3);text-anchor:middle;transition:opacity .3s}
-#net .edge.dim{opacity:.15}
-#net .edge.hl line{stroke:var(--ink);stroke-width:4}
-#net .node{cursor:pointer}
-#net .node circle.bg{fill:var(--cream);stroke:var(--ink);stroke-width:3;transition:fill .3s}
-#net .node.hl circle.bg{fill:var(--ink)}
-#net .node.hl text{fill:var(--cream)}
-#net .node text{font-family:var(--cap);font-weight:700;font-size:17px;fill:var(--ink);text-anchor:middle;transition:opacity .35s, fill .3s}
-#net .node.dim{opacity:.35}
-#netpanel{position:absolute;right:60px;top:230px;width:380px;padding:56px 48px;height:460px}
-#netpanel>svg.frame{position:absolute;inset:0;width:100%;height:100%}
-#netpanel h3{font-size:30px;margin-bottom:12px;position:relative}
-#netpanel p{font-size:21px;line-height:1.35;position:relative}
-.toggle{position:absolute;left:110px;top:168px;display:flex;align-items:center;gap:14px;font-family:var(--cap);font-weight:700;font-size:19px;cursor:pointer;user-select:none}
-.toggle .sw{width:70px;height:34px;border:2px solid var(--ink);border-radius:20px;position:relative;transition:background .3s}
-.toggle .sw:after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:left .3s,background .3s}
-.toggle.on .sw{background:var(--ink)}.toggle.on .sw:after{left:40px;background:var(--cream)}
+  /* PROMPT BOX */
+  .prompt-card {
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .prompt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .prompt-box {
+    background: #151E33;
+    color: #F4EFE4;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    padding: 16px;
+    border-radius: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border: 2px solid var(--ink);
+    overflow-x: auto;
+  }
+  .prompt-box .ph { color: var(--gold); font-weight: 700; }
 
-/* quiz */
-#quiz{position:absolute;left:230px;right:230px;top:250px;text-align:center}
-#quiz .qn{font-family:var(--cap);letter-spacing:3px;color:var(--ink3);font-size:18px}
-#quiz .q{font-size:36px;line-height:1.25;margin:16px 0 34px;font-weight:500}
-#quiz .opts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-#quiz .opt{padding:20px;border:2px solid var(--ink);font-family:var(--cap);font-weight:700;font-size:23px;cursor:pointer;background:rgba(243,233,214,.6);transition:.25s}
-#quiz .opt:hover{background:#e6d5b2}
-#quiz .opt.ok{background:var(--ink);color:var(--cream)}
-#quiz .opt.no{background:#cdb9a0;text-decoration:line-through;opacity:.7}
-#quiz .fb{min-height:60px;margin-top:22px;font-size:22px;font-style:italic;color:var(--ink2)}
-#quiz .big{font-family:var(--deco);font-size:96px;font-weight:900}
+  /* STUDENT DISCOUNT GUIDE */
+  .guide-card {
+    background: var(--green-soft);
+    border: 2.5px solid var(--green);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+  .guide-step {
+    background: var(--paper);
+    border: 1.5px solid rgba(27, 120, 78, 0.35);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .guide-step strong {
+    display: block;
+    color: var(--navy);
+    font-size: 14px;
+    margin-bottom: 3px;
+  }
+  .guide-step span {
+    font-size: 13px;
+    color: var(--navy-soft);
+  }
 
-/* end */
-#end-title{position:absolute;left:0;right:0;top:250px;text-align:center}
-#end-title h1{font-size:150px;line-height:1}
-#end-title .sub{font-family:var(--cap);font-size:30px;letter-spacing:6px;margin-top:20px}
-#valar{position:absolute;left:0;right:0;top:560px;text-align:center}
-#valar .say{font-family:var(--deco);font-size:40px;cursor:pointer;display:inline-block;padding:10px 26px;border-bottom:2px solid var(--ink)}
-#valar .ans{font-family:var(--deco);font-size:40px;margin-top:16px;opacity:0;transition:opacity 1s,letter-spacing 1s;letter-spacing:0}
-#valar .ans.on{opacity:1;letter-spacing:4px}
-#stage.winter .slide.active{filter:hue-rotate(170deg) saturate(.45) brightness(1.03)}
+  /* FOOTER */
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--navy-soft);
+    padding-top: 20px;
+    border-top: 1.5px dashed var(--border);
+  }
+  footer a { color: var(--navy); font-weight: 800; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
 
-/* chrome */
-#ui{position:fixed;inset:0;pointer-events:none;z-index:50}
-#ui .nav{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px;pointer-events:auto;align-items:center;opacity:.25;transition:opacity .3s}
-#ui .nav:hover{opacity:1}
-#ui .dot{width:11px;height:11px;border-radius:50%;border:1.5px solid #e9d8b8;cursor:pointer;background:transparent}
-#ui .dot.on{background:#e9d8b8}
-#ui .arrow{pointer-events:auto;position:absolute;top:50%;transform:translateY(-50%);width:54px;height:90px;display:flex;align-items:center;justify-content:center;color:#e9d8b8;font-size:46px;cursor:pointer;opacity:0;transition:opacity .3s;font-family:var(--cap)}
-#ui .arrow:hover{opacity:.8}
-#ui .arrow.l{left:0}#ui .arrow.r{right:0}
-#ui .tools{position:absolute;top:12px;right:14px;display:flex;gap:8px;pointer-events:auto;opacity:.35;transition:opacity .3s}
-#ui .tools:hover{opacity:1}
-#ui .tb{min-width:42px;height:42px;padding:0 10px;border-radius:21px;border:1.5px solid #e9d8b8;background:rgba(40,15,12,.65);color:#f3e6cc;font-family:var(--cap);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-#ui .tb.playing{background:#7a1c1c}
-#musicpanel{position:absolute;top:62px;right:14px;width:330px;padding:16px;background:rgba(30,12,10,.92);color:#f3e6cc;border:1px solid #a8574a;pointer-events:auto;display:none;font-size:15px;line-height:1.4}
-#musicpanel.on{display:block}
-#musicpanel label{display:block;margin-top:10px;font-family:var(--cap);font-size:13px;letter-spacing:1px}
-#musicpanel input[type=range]{width:100%}
-#musicpanel .pbtn{margin-top:8px;padding:7px 10px;border:1px solid #e9d8b8;background:transparent;color:#f3e6cc;cursor:pointer;font-family:var(--cap);width:100%}
-#counter{position:absolute;bottom:16px;right:20px;color:#e9d8b8;font-family:var(--cap);font-size:14px;opacity:.4}
-#toast{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);background:rgba(30,12,10,.92);color:#f3e6cc;padding:12px 20px;border:1px solid #a8574a;font-size:16px;opacity:0;transition:opacity .4s;max-width:640px;text-align:center}
-#toast.on{opacity:1}
-#yt{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: var(--navy);
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 14px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 2px solid var(--gold);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.28);
+    transition: transform 0.25s cubic-bezier(.2,.9,.3,1.2);
+    z-index: 99;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 680px) {
+    .hero-top { flex-direction: column-reverse; align-items: flex-start; }
+    .hero-mascots { align-self: center; }
+    .mascot-slot { width: 92px; height: 92px; }
+  }
 </style>
+<script src="assets/smokin_kedi.js"></script>
+<script src="assets/defter_bot.js"></script>
 </head>
 <body>
-<!-- shared SVG defs -->
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <pattern id="hatch" width="4.2" height="4.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="4.2" height="4.2" fill="#f1e5cd"/><line x1="0" y1="0" x2="0" y2="4.2" stroke="#6b1a1a" stroke-width="1.1"/>
-    </pattern>
-    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-      <line x1="0" y1="0" x2="0" y2="5" stroke="#6b1a1a" stroke-width=".7"/>
-    </pattern>
-  </defs>
-</svg>
+<div class="wrap">
 
-<div id="stage">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-copy">
+        <div class="pill-brand">
+          <span class="pill-dot"></span>
+          LUNA &amp; RIFKI · ÖĞRENCİ AI ATÖLYESİ
+        </div>
+        <h1>Ödevle başla, <span>kendi ürününü</span> çıkar.</h1>
+        <p>
+          Videolarda gösterdiğimiz tüm interaktif sunumlar, tek tıkla kopyalanabilir prompt şablonları ve öğrenci AI rehberleri burada. Tıkla, canlı dene veya indir!
+        </p>
+        <div class="hero-cta-row">
+          <a class="btn btn-gold" href="#projeler">🚀 Örnek Projeleri Gör</a>
+          <a class="btn btn-ghost" href="#kampanya">🎓 İlk Yıl 0 TL Rehberi</a>
+        </div>
+      </div>
+      <div class="hero-mascots">
+        <div class="mascot-slot" id="slot-luna" role="button" tabindex="0" title="Luna'ya tıkla — ifadesi değişsin!"></div>
+        <div class="mascot-slot" id="slot-rifki" role="button" tabindex="0" title="Rıfkı'ya tıkla — ifadesi değişsin!"></div>
+      </div>
+    </div>
+  </header>
 
-<!-- 1 COVER -->
-<section class="slide" data-title="Kapak">
-  <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
-  <canvas class="fx" id="ash"></canvas>
-  <svg id="cover-svg" viewBox="0 0 1000 860">
-    <defs>
-      <path id="arcTop" d="M255 380 A245 245 0 0 1 745 380"/>
-      <path id="arcBot" d="M190 380 A310 310 0 0 0 810 380"/>
-    </defs>
-    <text font-family="Cinzel Decorative, serif" font-weight="700" font-size="44" fill="#6b1a1a" letter-spacing="2"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">Taht Oyunları Topkapı'da</textPath></text>
-    <g id="cover-medal" transform="translate(290,170)"></g>
-    <text font-family="Cinzel Decorative, serif" font-weight="900" font-size="74" fill="#6b1a1a" letter-spacing="1"><textPath href="#arcBot" startOffset="50%" text-anchor="middle">MUHTEŞEM YÜZYIL</textPath></text>
-    <text x="500" y="800" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="34" fill="#8e2b22" letter-spacing="8">✦ GAME OF THRONES ✦</text>
-  </svg>
-  <div class="cover-hint">sunum için → · müzik için M · tam ekran için F</div>
-</section>
+  <!-- FILTER TABS -->
+  <nav class="tabs" aria-label="Kategori filtresi">
+    <button class="tab active" data-filter="all">✨ Tümü</button>
+    <button class="tab" data-filter="sunum">📊 İnteraktif Sunumlar</button>
+    <button class="tab" data-filter="prompt">📋 Prompt Şablonları</button>
+    <button class="tab" data-filter="rehber">🎓 Öğrenci Rehberi</button>
+  </nav>
 
-<!-- 2 AGENDA -->
-<section class="slide" data-title="Gündem">
-  <div class="corner sm c-tr"></div>
-  <h2 class="title">Bugün Neler Göreceğiz?<small>İki saray, iki hanedan, aynı oyun: güç, aşk, ihanet ve taht.</small></h2>
-  <div class="targets">
-    <div class="target frag"><div class="num">1</div><p>Topkapı ile Westeros'u yan yana koymak.</p><i>İki saray, tek oyun</i></div>
-    <div class="target frag"><div class="num">2</div><p>Sarayın güç piramidini çözmek.</p><i>Padişahtan hadım ağaya</i></div>
-    <div class="target frag"><div class="num">3</div><p>10 karakter, 10 eşleşme: neden bu ikili?</p><i>Benzerlikler ve farklar</i></div>
-    <div class="target frag"><div class="num">4</div><p>Sınıfla oyun: eşleştir, keşfet, yarış.</p><i>Etkileşimli bölümler</i></div>
-  </div>
-</section>
+  <!-- PROJECTS SECTION -->
+  <section id="projeler" data-cat="sunum">
+    <div class="section-head">
+      <h2>📊 Canlı Örnek Projeler</h2>
+      <span class="count-pill">Tek .HTML · İnternetsiz Çalışır</span>
+    </div>
 
-<!-- 3 TWO WORLDS -->
-<section class="slide" data-title="İki Saray">
-  <h2 class="title" style="left:0;right:0;text-align:center;top:52px">İki Saray, Tek Oyun<small style="margin:10px auto 0">Kartlara tıklayın: Topkapı'dan Westeros'a geçin.</small></h2>
-  <div class="cards" style="top:225px">
-    <div class="flip" style="width:430px;height:560px"><div class="inner">
-      <div class="face front"><svg class="icon" viewBox="0 0 100 100" data-icon="palace"></svg><span class="tag">İstanbul</span><h3>Topkapı Sarayı</h3><p>Devletin kalbi. Divan, Harem ve Enderun aynı duvarların ardında.</p></div>
-      <div class="face back"><svg class="icon" viewBox="0 0 100 100" data-icon="castle"></svg><span class="tag">Westeros</span><h3>Kızıl Kale</h3><p>King's Landing'in tepesindeki güç merkezi. Taht odası, küçük konsey, gizli geçitler.</p></div>
-    </div></div>
-    <div class="flip" style="width:430px;height:560px"><div class="inner">
-      <div class="face front"><svg class="icon" viewBox="0 0 100 100" data-icon="rose"></svg><span class="tag">İstanbul</span><h3>Harem</h3><p>Valide Sultan'ın yönettiği, şehzade annelerinin nüfuz yarıştırdığı dünya.</p></div>
-      <div class="face back"><svg class="icon" viewBox="0 0 100 100" data-icon="dagger"></svg><span class="tag">Westeros</span><h3>Saray Entrikaları</h3><p>Kraliçeler, fısıltılar ve zehirli şaraplar. Kadınlar perde arkasından oynar.</p></div>
-    </div></div>
-    <div class="flip" style="width:430px;height:560px"><div class="inner">
-      <div class="face front"><svg class="icon" viewBox="0 0 100 100" data-icon="crescent"></svg><span class="tag">İstanbul</span><h3>Veraset Kavgası</h3><p>Tahta tek şehzade çıkar. Kardeş katli ve sancak yarışı herkesi tetikte tutar.</p></div>
-      <div class="face back"><svg class="icon" viewBox="0 0 100 100" data-icon="throne"></svg><span class="tag">Westeros</span><h3>Demir Taht</h3><p>"Taht oyununu oynarsan ya kazanırsın ya ölürsün." Ortası yok.</p></div>
-    </div></div>
-  </div>
-</section>
+    <div class="grid">
+      <!-- Project 1 -->
+      <article class="card">
+        <div class="badges">
+          <span class="badge b-navy">BÖLÜM 02</span>
+          <span class="badge b-blue">İşletme &amp; İktisat</span>
+        </div>
+        <h3>📈 Enflasyon &amp; Paranın Zaman Değeri</h3>
+        <p>
+          Klasik PowerPoint yerine tarayıcıda çalışan tam animasyonlu sunum. Sınıfta tahtaya yansıt, öğrencilerle birlikte para basıp fiyatları canlı izle!
+        </p>
+        <ul class="feature-list">
+          <li>💸 +Para Bas Fizik Motoru</li>
+          <li>☕ Sürgülü Sepet</li>
+          <li>🏁 10 Yıl Yarış Grafiği</li>
+          <li>✅ 2 Soruluk Sınıf Testi</li>
+        </ul>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="projeler/Enflasyon_Paranin_Zaman_Degeri_Sunum.html" target="_blank">▶ Canlı Dene</a>
+          <a class="btn btn-outline" href="projeler/Enflasyon_Paranin_Zaman_Degeri_Sunum.html" download>⬇ .HTML İndir</a>
+        </div>
+      </article>
 
-<!-- 4 PYRAMID -->
-<section class="slide" data-title="Güç Piramidi">
-  <div class="corner sm c-tr"></div>
-  <h2 class="title">Güç Piramidi<small>Sarayda herkesin bir yeri var. Basamaklara tıklayın, Westeros karşılığını görün.</small></h2>
-  <svg id="pyr-throne" viewBox="0 0 200 240" data-icon="thronebig"></svg>
-  <svg id="pyr" viewBox="0 0 980 600"></svg>
-</section>
+      <!-- Project 2 -->
+      <article class="card">
+        <div class="badges">
+          <span class="badge b-terra">ÖRNEK SUNUM</span>
+          <span class="badge b-green">Sosyoloji &amp; İletişim</span>
+        </div>
+        <h3>🎭 Kültür Endüstrisi (Adorno &amp; Horkheimer)</h3>
+        <p>
+          Sözel bölümler için etkileşimli sunum örneği. Tıklanabilir kavram kartları, Kültür Fabrikası simülatörü ve 1944→2026 zaman çizelgesi.
+        </p>
+        <ul class="feature-list">
+          <li>🏭 Kültür Fabrikası Sim</li>
+          <li>🃏 4 Kavram Kartı</li>
+          <li>⏳ 1944→2026 Çizelge</li>
+          <li>📝 Konuşmacı Notları (N)</li>
+        </ul>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="projeler/Kultur_Endustrisi_Sunum.html" target="_blank">▶ Canlı Dene</a>
+          <a class="btn btn-outline" href="projeler/Kultur_Endustrisi_Sunum.html" download>⬇ .HTML İndir</a>
+        </div>
+      </article>
 
-<!-- 5 MATCH GAME -->
-<section class="slide" data-title="Eşleştirme Oyunu">
-  <h2 class="title" style="left:0;right:0;text-align:center;top:52px">Tahmin Edin: Kim Kimdir?<small style="margin:10px auto 0">Soldan bir sultan, sağdan bir Westeros karakteri seçin. Sınıf bilsin!</small></h2>
-  <div id="game">
-    <svg id="lines"></svg>
-    <div class="col l"></div>
-    <div class="center"><div class="score"><span id="gscore">0</span>/10</div><p>doğru eşleşme</p>
-      <button class="btn" id="greveal">Hepsini Göster</button><button class="btn" id="greset">Sıfırla</button></div>
-    <div class="col r"></div>
-  </div>
-</section>
+      <!-- Project 3 (LIVE!) -->
+      <article class="card">
+        <div class="badges">
+          <span class="badge b-navy">BÖLÜM 04</span>
+          <span class="badge b-terra">Tüm Bölümler</span>
+        </div>
+        <h3>📝 PDF Ders Notu → İnteraktif Sınav Motoru</h3>
+        <p>
+          120 sayfa PDF ezberlemek yerine kendi vize çalışma uygulamanı kur! 3 hazır ders paketi, 3D tekrar kartları, süreli sınav ve kendi notunu yapıştırma aracı.
+        </p>
+        <ul class="feature-list">
+          <li>🃏 3D Tekrar Kartları</li>
+          <li>⏱️ Süreli Vize Testi</li>
+          <li>🎯 Yanlışları Tekrar Çöz</li>
+          <li>➕ Kendi Notunu Ekle</li>
+        </ul>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="projeler/Ders_Notu_Sinav_Motoru.html" target="_blank">▶ Canlı Dene</a>
+          <a class="btn btn-outline" href="projeler/Ders_Notu_Sinav_Motoru.html" download>⬇ .HTML İndir</a>
+        </div>
+      </article>
 
-<!-- 6-10 PAIRS (built by JS) -->
-<section class="slide pair" data-pair="0" data-title="Süleyman ↔ Robert"></section>
-<section class="slide pair" data-pair="1" data-title="Valide ↔ Cersei"></section>
-<section class="slide pair" data-pair="2" data-title="Hürrem ↔ Daenerys"></section>
-<section class="slide pair" data-pair="3" data-title="Mahidevran ↔ Catelyn"></section>
-<section class="slide pair" data-pair="4" data-title="İbrahim ↔ Tywin"></section>
+      <!-- Project 4 (LIVE!) -->
+      <article class="card">
+        <div class="badges">
+          <span class="badge b-navy">BÖLÜM 05</span>
+          <span class="badge b-green">0 TL · GitHub Pages</span>
+        </div>
+        <h3>🚀 İlk Ürününü 10 Dakikada Yayınla</h3>
+        <p>
+          Yaptığın .html uygulamasını kredi kartı ve terminal olmadan tüm dünyaya aç! Canlı link ön izleyici, 4 adımlı kontrol listesi ve 404 tuzak testi.
+        </p>
+        <ul class="feature-list">
+          <li>🔗 Canlı Link Ön İzleme</li>
+          <li>✅ 4 Adım Kontrol Listesi</li>
+          <li>🛡️ 404 Tuzak Testi</li>
+          <li>🔧 Hızlı Çözümler</li>
+        </ul>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="projeler/Ilk_Urununu_Yayinla_Rehberi.html" target="_blank">▶ Canlı Aç</a>
+          <a class="btn btn-outline" href="projeler/Ilk_Urununu_Yayinla_Rehberi.html" download>⬇ .HTML İndir</a>
+        </div>
+      </article>
+    </div>
+  </section>
 
-<!-- 11 PRINCES -->
-<section class="slide" data-title="Şehzadeler">
-  <h2 class="title" style="left:0;right:0;text-align:center;top:46px">Şehzadeler: Tahtın Çocukları<small style="margin:10px auto 0">Kartı çevirin, Westeros'taki ikizini görün.</small></h2>
-  <div class="cards" style="top:205px">
-    <div class="flip" style="width:440px;height:600px"><div class="inner">
-      <div class="face front"><svg class="medal" viewBox="0 0 200 200" data-medal="sword"></svg><span class="tag">Mahidevran'ın oğlu</span><h3>Şehzade Mustafa</h3><p>Ordunun ve halkın sevgilisi, tahtın en güçlü varisi.</p></div>
-      <div class="face back"><svg class="medal" viewBox="0 0 200 200" data-medal="wolf"></svg><span class="tag">Stark Hanedanı</span><h3>Robb Stark</h3><p>Onurlu, savaşta yenilmez, adamları için her şeyi yapar.</p><p><b>1553 Ereğli çadırı ↔ Kızıl Düğün:</b> İkisi de güvendikleri yerde, ihanetle öldürüldü.</p></div>
-    </div></div>
-    <div class="flip" style="width:440px;height:600px"><div class="inner">
-      <div class="face front"><svg class="medal" viewBox="0 0 200 200" data-medal="sun"></svg><span class="tag">Hürrem'in oğlu</span><h3>Şehzade Mehmet</h3><p>Babasının gözdesi, parlayan altın çocuk.</p></div>
-      <div class="face back"><svg class="medal" viewBox="0 0 200 200" data-medal="kingsword"></svg><span class="tag">Lannister Hanedanı</span><h3>Jaime Lannister</h3><p>Yakışıklı, cesur, ailesinin en büyük umudu.</p><p><b>Annesinin kozu:</b> Hürrem için Mehmet ne ise Cersei için Jaime o. Sonları da erken ve acı oldu.</p></div>
-    </div></div>
-    <div class="flip" style="width:440px;height:600px"><div class="inner">
-      <div class="face front"><svg class="medal" viewBox="0 0 200 200" data-medal="book"></svg><span class="tag">Hürrem'in oğlu</span><h3>Şehzade Cihangir</h3><p>Kamburu yüzünden küçümsenen, zeki ve şair ruhlu şehzade.</p></div>
-      <div class="face back"><svg class="medal" viewBox="0 0 200 200" data-medal="goblet"></svg><span class="tag">Lannister Hanedanı</span><h3>Tyrion Lannister</h3><p>"İçerim ve bir şeyler bilirim." Boyu yüzünden hor görülen en zeki Lannister.</p><p><b>Vicdan:</b> Cihangir, ağabeyi Mustafa'nın ölümüne dayanamayıp kederden öldü.</p></div>
-    </div></div>
-  </div>
-</section>
+  <!-- PROMPT SECTION -->
+  <section id="promptlar" data-cat="prompt">
+    <div class="section-head">
+      <h2>📋 Tek Tıkla Kopyala — Prompt Şablonu</h2>
+      <span class="count-pill">Gemini &amp; Antigravity</span>
+    </div>
 
-<!-- 12 SHADOWS -->
-<section class="slide" data-title="Gölgedekiler">
-  <h2 class="title" style="left:0;right:0;text-align:center;top:46px">Gölgedekiler: Fısıltı ve Altın<small style="margin:10px auto 0">Tahtta oturmazlar ama tahtı onlar oynatır.</small></h2>
-  <div class="cards" style="top:205px">
-    <div class="flip" style="width:640px;height:600px"><div class="inner">
-      <div class="face front"><svg class="medal" viewBox="0 0 200 200" data-medal="hyacinth"></svg><span class="tag">Harem Ağası</span><h3>Sümbül Ağa</h3><p>Haremin her köşesini bilen hadım ağa. Adını bir çiçekten alır, sırlarını kimseyle paylaşmaz.</p></div>
-      <div class="face back"><svg class="medal" viewBox="0 0 200 200" data-medal="spider"></svg><span class="tag">Fısıltılar Efendisi</span><h3>Lord Varys</h3><p>"Küçük kuşlarım" diye anılan bir casus ağı. Hadım, nüktedan, her şeyi duyar.</p><p><b>Ortak nokta:</b> Tahta göz dikmezler, dengeyi korumak için entrika çevirirler.</p></div>
-    </div></div>
-    <div class="flip" style="width:640px;height:600px"><div class="inner">
-      <div class="face front"><svg class="medal" viewBox="0 0 200 200" data-medal="scales"></svg><span class="tag">Sadrazam &amp; Damat</span><h3>Rüstem Paşa</h3><p>Mütevazı bir başlangıçtan Mihrimah Sultan'la evlenerek zirveye. Hazinenin ustası.</p></div>
-      <div class="face back"><svg class="medal" viewBox="0 0 200 200" data-medal="mockingbird"></svg><span class="tag">Para Ustası</span><h3>Petyr "Littlefinger" Baelish</h3><p>"Kaos bir merdivendir." Evlilik, para ve yalanla yükselen adam.</p><p><b>Ortak nokta:</b> Mustafa'nın sonunu hazırlayan mektup iddiası, Rüstem'i saraydaki Littlefinger yapar.</p></div>
-    </div></div>
-  </div>
-</section>
+    <div class="prompt-card">
+      <div class="prompt-top">
+        <div>
+          <div class="badges" style="margin-bottom:6px;">
+            <span class="badge b-navy">BÖLÜM 02 FORMÜLÜ</span>
+            <span class="badge b-blue">Her Bölüme Uyarlanır</span>
+          </div>
+          <h3 style="font-size:18px; color:var(--navy);">PowerPoint Yerine İnteraktif Sunum Promptu</h3>
+        </div>
+        <button class="btn btn-gold" id="copy-prompt-btn">📋 Promptu Kopyala</button>
+      </div>
 
-<!-- 13 NETWORK -->
-<section class="slide" data-title="Saray Ağı">
-  <h2 class="title" style="top:52px;font-size:52px">Saray Ağı</h2>
-  <div class="toggle" id="wtoggle"><span>İstanbul</span><span class="sw"></span><span>Westeros</span></div>
-  <svg id="net" viewBox="0 0 1100 640"></svg>
-  <div id="netpanel"><h3 id="np-h">Bir karaktere tıklayın</h3><p id="np-p">İlişkileri parlar. Anahtarı çevirince bütün saray Westeros'a dönüşür.</p></div>
-</section>
+      <div class="prompt-box" id="prompt-text"><span class="ph">[BÖLÜMÜN / SINIFIN]</span> öğrencisiyim. <span class="ph">[SUNUM KONUSU]</span> hakkında 6 slaytlık, PowerPoint yerine tarayıcıda çalışan interaktif bir sunum hazırlamanı istiyorum.
 
-<!-- 14 QUIZ -->
-<section class="slide" data-title="Quiz">
-  <div class="corner sm c-tl"></div><div class="corner sm c-br"></div>
-  <h2 class="title" style="left:0;right:0;text-align:center;top:60px">Demir Taht Sınavı</h2>
-  <div id="quiz"></div>
-</section>
+Kurallar:
+1. Her şey (HTML + CSS + JS) tek bir .html dosyasında olsun, dış kütüphane veya internet gerektirmesin; USB'den çift tıklayınca açılsın.
+2. En az 1 slaytta sınıfın canlı tıklayabileceği/sürükleyebileceği interaktif bir simülasyon olsun.
+3. Son slaytta sınıfı derse katacak 2 soruluk, anında geri bildirimli mini test olsun.
+4. Klavye ok tuşlarıyla geçiş, F ile tam ekran ve N ile konuşmacı notları çalışsın.</div>
+    </div>
 
-<!-- 15 END -->
-<section class="slide" data-title="Teşekkürler">
-  <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
-  <canvas class="fx" id="snow"></canvas>
-  <div id="end-title"><h1>Teşekkürler</h1><div class="sub">DİNLEDİĞİNİZ İÇİN · SORULAR?</div></div>
-  <div id="valar"><div class="say" id="valarSay">Valar Morghulis</div><div class="ans" id="valarAns">Valar Dohaeris</div>
-    <div style="margin-top:22px"><button class="btn" id="winterBtn">❄ Kış Geliyor</button></div></div>
-</section>
+    <div class="prompt-card" style="margin-top:16px;">
+      <div class="prompt-top">
+        <div>
+          <div class="badges" style="margin-bottom:6px;">
+            <span class="badge b-navy">BÖLÜM 04 FORMÜLÜ</span>
+            <span class="badge b-green">PDF → Sınav Motoru</span>
+          </div>
+          <h3 style="font-size:18px; color:var(--navy);">PDF Ders Notunu Kendi Sınav Uygulamana Çevirme Promptu</h3>
+        </div>
+        <button class="btn btn-gold" id="copy-prompt-b4">📋 Promptu Kopyala</button>
+      </div>
 
+      <div class="prompt-box" id="prompt-text-b4">Ekteki <span class="ph">[DERS ADI]</span> PDF ders notumu özetleme — bunun yerine sınavda çıkması en muhtemel 15 kavramı ve tuzak noktalarını çıkar.
+
+Bunu tek bir .html dosyasında çalışan interaktif bir sınav uygulamasına dönüştür:
+1. 3D çevrilebilen aktif tekrar kartları (Biliyorum / Tekrar Et) olsun.
+2. Süreli vize simülatörü olsun; yanlış şık işaretleyince cevabın nedenini anında açıklasın.
+3. Sınav sonunda "Sadece Yanlışlarımı Tekrar Çöz" butonu bulunsun.</div>
+    </div>
+  </section>
+
+  <!-- STUDENT DISCOUNT SECTION -->
+  <section id="kampanya" data-cat="rehber">
+    <div class="section-head">
+      <h2>🎓 Bölüm 03 Özeti — İlk Yıl 0 TL Öğrenci Rehberi</h2>
+      <span class="count-pill">3 Dakikada Kurulum</span>
+    </div>
+
+    <div class="guide-card">
+      <div class="badges" style="margin-bottom:8px;">
+        <span class="badge b-green">✓ İLK DEFA ALANLARA İLK YIL ÜCRETSİZ</span>
+        <span class="badge b-navy">BÖLÜM 03</span>
+      </div>
+      <h3 style="font-size:20px; color:var(--navy); margin-bottom:6px;">Takılmadan Açmak İçin 4 Adım</h3>
+      <p style="font-size:14px; color:var(--navy-soft);">
+        Öğrencilerin en çok hata yaptığı 3 tuzağa düşmeden kampanyayı aç:
+      </p>
+
+      <div class="guide-grid">
+        <div class="guide-step">
+          <strong>1. Kişisel Gmail ile Gir</strong>
+          <span><code>@edu.tr</code> değil, kendi <code>@gmail.com</code> hesabınla oturum aç.</span>
+        </div>
+        <div class="guide-step">
+          <strong>2. Bilgiler Birebir Aynı</strong>
+          <span>SheerID'de doğum tarihin Google hesabınla birebir aynı olsun; gerekirse <b>e-Devlet PDF</b> yükle.</span>
+        </div>
+        <div class="guide-step">
+          <strong>3. Otomatik Yenilemeyi Kapat</strong>
+          <span>Kart doğrulamadan sonra ayarlardan otomatik yenilemeyi kapat; 1 yıl hakkın devam eder, sürpriz ücret çıkmaz.</span>
+        </div>
+        <div class="guide-step">
+          <strong>4. 3 Kritik Şart</strong>
+          <span>18 yaş üstü ol, Google Aile grubunda olma ve ilk kez abone ol.</span>
+        </div>
+      </div>
+
+      <a class="btn btn-green" href="https://one.google.com/ai-student" target="_blank" rel="noopener">
+        🔗 Resmi Başvuru Sayfasına Git (one.google.com/ai-student)
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      <strong>Luna &amp; Rıfkı Öğrenci AI Atölyesi</strong> · Balık vermek yerine balık tutmayı öğretiyoruz. 🐾🤖
+    </p>
+    <p style="margin-top:6px;">
+      İsim kesinleşince Instagram &amp; GitHub bağlantıları buraya eklenecek.
+    </p>
+  </footer>
 </div>
 
-<!-- UI chrome -->
-<div id="ui">
-  <div class="arrow l" id="prevA">‹</div><div class="arrow r" id="nextA">›</div>
-  <div class="tools">
-    <button class="tb" id="musicBtn" title="Müzik (M)">♫ <span id="musicLbl">Müzik</span></button>
-    <button class="tb" id="fsBtn" title="Tam ekran (F)">⛶</button>
-  </div>
-  <div id="musicpanel">
-    <b style="font-family:var(--cap)">Arka Plan Müziği</b><br>
-    Sıra: klasördeki <b>got-theme.mp3</b> → yoksa YouTube'daki resmi HBO jeneriği.
-    <label>Ses</label><input type="range" id="vol" min="0" max="100" value="45">
-    <button class="pbtn" id="pickBtn">🎵 Bilgisayardan mp3 seç</button>
-    <button class="pbtn" id="ytBtn">▶ YouTube'dan çal (internet gerekir)</button>
-    <input type="file" id="filePick" accept="audio/*" style="display:none">
-  </div>
-  <div class="nav" id="dots"></div>
-  <div id="counter"></div>
-  <div id="toast"></div>
-</div>
-<audio id="bgm" src="got-theme.mp3" loop preload="auto"></audio>
-<div id="yt"><div id="ytbox"></div></div>
+<div class="toast" id="toast">✓ Prompt panoya kopyalandı!</div>
 
 <script>
-/* ================= ICONS (100x100 space) ================= */
-const P=(d,c='ink')=>`<path class="${c}" d="${d}"/>`;
-function star(cx,cy,ro,ri,n,rot=-90){let s='';for(let i=0;i<n*2;i++){const r=i%2?ri:ro,a=(rot+i*180/n)*Math.PI/180;s+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return s+'Z'}
-function lion(crown){
-  let s=P(star(50,52,44,33,22),'hat');
-  s+=`<circle cx="31" cy="30" r="7" class="crm"/><circle cx="69" cy="30" r="7" class="crm"/>`;
-  s+=`<circle cx="50" cy="54" r="25" class="crm"/>`;
-  s+=P('M38 48 Q42 44 46 48 Q42 50 38 48Z','sol')+P('M54 48 Q58 44 62 48 Q58 50 54 48Z','sol');
-  s+=P('M44 57 L56 57 L50 64Z','sol')+P('M50 64 L50 68 M42 68 Q50 75 58 68');
-  s+=P('M36 40 Q42 36 47 40 M53 40 Q58 36 64 40','thin');
-  if(crown) s+=P('M34 22 L34 8 L42 16 L50 4 L58 16 L66 8 L66 22Z','hat');
-  return s;
-}
-const ICON={
- lion:()=>lion(false), lioncrown:()=>lion(true),
- stag:()=>P('M50 38 C41 38 37 47 39 58 C41 70 46 80 50 88 C54 80 59 70 61 58 C63 47 59 38 50 38Z','hat')
-   +P('M41 45 L26 40 L37 53Z M59 45 L74 40 L63 53Z','hat')
-   +P('M44 40 C41 28 35 20 26 10 M38 29 L26 27 M34 22 L33 9 M29 16 L17 15 M56 40 C59 28 65 20 74 10 M62 29 L74 27 M66 22 L67 9 M71 16 L83 15')
-   +`<circle cx="45" cy="55" r="2.2" class="sol"/><circle cx="55" cy="55" r="2.2" class="sol"/>`+P('M46 80 Q50 84 54 80','thin'),
- dragon:()=>P('M50 46 L14 18 L20 34 L6 38 L20 48 L10 58 L28 58 L22 70 L44 58Z','hat')+P('M50 46 L86 18 L80 34 L94 38 L80 48 L90 58 L72 58 L78 70 L56 58Z','hat')
-   +P('M14 18 L44 54 M6 38 L44 54 M10 58 L44 56 M86 18 L56 54 M94 38 L56 54 M90 58 L56 56','thin')
-   +P('M50 62 C44 50 44 38 50 24 C56 38 56 50 50 62Z','hat')+P('M50 24 L44 14 L50 17 L56 14Z','sol')
-   +P('M50 62 C56 72 42 76 48 86 C50 90 56 90 58 86'),
- wolf:()=>P('M50 90 L37 72 L29 52 L22 16 L39 33 L50 30 L61 33 L78 16 L71 52 L63 72Z','hat')
-   +P('M27 24 L36 36 M73 24 L64 36','thin')+P('M38 50 L46 53 L38 55Z M62 50 L54 53 L62 55Z','sol')
-   +P('M44 70 L56 70 L50 78Z','sol')+P('M50 56 L50 70 M42 82 Q50 86 58 82','thin'),
- fish:()=>P('M14 50 Q38 24 66 44 L86 30 L81 50 L86 70 L66 56 Q38 76 14 50Z','hat')+`<circle cx="28" cy="47" r="4" class="crm"/><circle cx="28" cy="47" r="1.7" class="sol"/>`
-   +P('M40 36 Q46 50 40 64 M50 34 Q56 50 50 66','thin')+P('M40 34 L52 22 L58 38','ink'),
- mockingbird:()=>P('M14 62 C26 46 42 40 58 42 L78 34 L72 46 C80 50 86 56 90 62 C72 62 56 68 40 66 L18 76Z','hat')
-   +P('M34 52 C44 46 54 48 62 56 C52 58 42 58 34 52Z','crm')+`<circle cx="72" cy="44" r="2" class="sol"/>`+P('M48 66 L44 80 M56 66 L56 80 M40 80 L60 80'),
- spider:()=>{let s='';for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=`M50 50 L${(50+44*Math.cos(a)).toFixed(1)} ${(50+44*Math.sin(a)).toFixed(1)} `}
-   let w=P(s,'thin');[14,26,38].forEach(r=>{let d='';for(let i=0;i<=8;i++){const a=i*Math.PI/4;d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}w+=P(d,'thin')});
-   return w+P('M30 58 C38 48 48 46 58 48 L70 42 L66 52 C70 56 72 60 74 64 C62 62 50 66 40 64 L32 70Z','hat')+`<circle cx="63" cy="50" r="1.8" class="sol"/>`},
- kingsword:()=>P('M48 10 L52 10 L54 66 L50 72 L46 66Z','hat')+P('M32 66 L68 66','ink')+P('M50 72 L50 86')+`<circle cx="50" cy="90" r="4" class="hat"/>`+P(star(50,40,10,4,5),'sol'),
- goblet:()=>P('M32 16 L68 16 Q68 46 50 50 Q32 46 32 16Z','hat')+P('M50 50 L50 74 M36 80 Q50 72 64 80 L36 80')+P('M34 26 L66 26','thin')+P('M72 30 Q86 40 80 56','thin'),
- kavuk:()=>P('M28 76 C22 52 30 28 50 24 C70 28 78 52 72 76Z','hat')+P('M30 64 Q50 56 70 64 M29 70 Q50 62 71 70 M33 52 Q50 44 67 52 M38 40 Q50 34 62 40','thin')
-   +P('M22 76 L78 76 L73 86 L27 86Z','sol')+P('M50 24 L50 14')+P('M50 14 C44 6 47 0 50 3 C53 0 56 6 50 14','hat')+`<circle cx="50" cy="28" r="3.2" class="sol"/>`,
- crescent:()=>P('M58 18 A32 32 0 1 0 58 82 A26 26 0 1 1 58 18Z','hat')+P(star(72,50,11,4.5,5),'sol'),
- rose:()=>{let d='';for(let t=0;t<=6*Math.PI;t+=.2){const r=2+t*1.6;d+=(t?'L':'M')+(50+r*Math.cos(t)).toFixed(1)+' '+(40+r*Math.sin(t)).toFixed(1)}
-   return P('M50 40 m-32 0 a32 30 0 1 0 64 0 a32 30 0 1 0 -64 0','hat')+`<circle cx="50" cy="40" r="25" class="crm"/>`+P(d)+P('M50 70 L50 96')+P('M50 84 C40 78 34 80 30 86 C38 90 46 88 50 84Z','hat')},
- tulip:()=>P('M50 92 L50 54')+P('M50 56 C37 56 31 42 33 26 L42 36 L50 20 L58 36 L67 26 C69 42 63 56 50 56Z','hat')+P('M50 22 L50 54','thin')
-   +P('M50 86 C40 80 32 70 32 60 C42 64 48 74 50 86Z','hat')+P('M50 78 C58 72 66 66 68 58 C60 60 54 66 50 78Z','hat'),
- seal:()=>`<circle cx="50" cy="50" r="38" class="ink"/><circle cx="50" cy="50" r="32" class="thin"/>`+P('M28 28 L72 28 L72 72 L28 72Z','hat')+P('M50 19 L81 50 L50 81 L19 50Z','hat')+`<circle cx="50" cy="50" r="12" class="crm"/>`+P('M44 54 C44 44 56 44 56 50 C56 56 48 56 50 46','thin'),
- sword:()=>P('M28 84 C38 62 56 36 82 14 C68 36 52 62 36 88Z','hat')+P('M20 78 L44 94')+P('M30 88 L20 98','ink'),
- sun:()=>{let s='';for(let i=0;i<16;i++){const a=i*Math.PI/8,r1=24,r2=i%2?36:44;s+=`M${(50+r1*Math.cos(a)).toFixed(1)} ${(50+r1*Math.sin(a)).toFixed(1)} L${(50+r2*Math.cos(a)).toFixed(1)} ${(50+r2*Math.sin(a)).toFixed(1)} `}
-   return P(s)+`<circle cx="50" cy="50" r="19" class="hat"/>`+P(star(50,50,9,4,8),'sol')},
- book:()=>P('M50 34 C40 28 26 28 16 32 L16 74 C26 70 40 70 50 76 C60 70 74 70 84 74 L84 32 C74 28 60 28 50 34Z','hat')+P('M50 34 L50 76')
-   +P('M22 42 L44 42 M22 50 L44 50 M22 58 L42 58 M56 42 L78 42 M56 50 L78 50','thin')+P('M64 66 L86 14 L90 16 L68 68Z','crm'),
- hyacinth:()=>{let s=P('M50 94 L50 26')+P('M50 94 C36 74 32 60 36 46 C44 60 48 76 50 94Z','hat')+P('M50 94 C64 74 68 60 64 46 C56 60 52 76 50 94Z','hat');
-   [[50,14],[42,22],[58,22],[40,32],[60,32],[42,42],[58,42],[44,52],[56,52]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="6" class="hat"/>`);return s},
- scales:()=>P('M50 14 L50 84 M32 86 L68 86 M18 28 L82 28')+`<circle cx="50" cy="14" r="4" class="sol"/>`+P('M18 28 L8 54 M18 28 L28 54 M82 28 L72 54 M82 28 L92 54','thin')
-   +P('M6 54 Q18 66 30 54Z','hat')+P('M70 54 Q82 66 94 54Z','hat'),
- palace:()=>P('M10 82 L90 82','ink')+P('M16 82 L16 56 L84 56 L84 82Z','hat')+P('M32 56 Q50 26 68 56Z','crm')+P('M50 34 L50 24')+P('M50 22 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0','sol')
-   +P('M22 56 L22 30 L26 18 L30 30 L30 56Z M70 56 L70 30 L74 18 L78 30 L78 56Z','hat')+P('M28 82 L28 70 Q32 64 36 70 L36 82 M46 82 L46 68 Q50 62 54 68 L54 82 M64 82 L64 70 Q68 64 72 70 L72 82','crm'),
- castle:()=>P('M14 84 L86 84 L86 46 L14 46Z','hat')+P('M14 46 L14 38 L20 38 L20 46 M26 46 L26 38 L32 38 L32 46 M68 46 L68 38 L74 38 L74 46 M80 46 L80 38 L86 38 L86 46')
-   +P('M38 84 L38 22 L62 22 L62 84Z','crm')+P('M38 22 L38 14 L44 14 L44 22 M47 22 L47 14 L53 14 L53 22 M56 22 L56 14 L62 14 L62 22')+P('M44 84 L44 66 Q50 58 56 66 L56 84Z','sol')+P('M46 34 L54 34 L54 44 L46 44Z','sol'),
- dagger:()=>P('M50 8 L57 58 L50 66 L43 58Z','hat')+P('M50 12 L50 60','thin')+P('M32 64 Q50 58 68 64 L66 70 Q50 64 34 70Z','sol')+P('M46 70 L54 70 L54 88 L46 88Z','hat')+`<circle cx="50" cy="92" r="4" class="sol"/>`,
- throne:()=>throneSVG(0.5,0,0)
-};
-function throneSVG(sc,ox,oy){ // drawn in 200-space then scaled
-  let s='';
-  for(let k=-8;k<=8;k++){const a=k*10.5*Math.PI/180, L=86-Math.abs(k)*2.4+(k%2?0:12);
-    const bx=100,by=132, tx=bx+Math.sin(a)*L, ty=by-Math.cos(a)*L, gx=bx+Math.sin(a)*30, gy=by-Math.cos(a)*30, px=Math.cos(a)*7, py=Math.sin(a)*7;
-    s+=`<path class="hat" d="M${(gx-px*.35).toFixed(1)} ${(gy-py*.35).toFixed(1)} L${tx.toFixed(1)} ${ty.toFixed(1)} L${(gx+px*.35).toFixed(1)} ${(gy+py*.35).toFixed(1)}Z"/>`;
-    s+=`<path class="ink" d="M${(gx-px).toFixed(1)} ${(gy-py).toFixed(1)} L${(gx+px).toFixed(1)} ${(gy+py).toFixed(1)}"/>`;}
-  s+=`<path class="hat" d="M68 92 L132 92 L132 150 L68 150Z"/><path class="crm" d="M78 100 L122 100 L122 136 L78 136Z"/>`;
-  s+=`<path class="sol" d="${star(100,118,10,4,5)}"/>`;
-  s+=`<path class="hat" d="M56 128 L68 128 L68 160 L56 160Z M132 128 L144 128 L144 160 L132 160Z"/><path class="hat" d="M60 150 L140 150 L140 162 L60 162Z"/><path class="hat" d="M48 162 L152 162 L152 174 L48 174Z"/><path class="hat" d="M36 174 L164 174 L164 186 L36 186Z"/>`;
-  return `<g transform="translate(${ox},${oy}) scale(${sc})">${s}</g>`;
-}
-function medalSVG(icon,size=200){ // 200-space medallion
-  let s=`<circle cx="100" cy="100" r="97" class="ink" style="stroke-width:3"/><circle cx="100" cy="100" r="92" class="thin"/>`;
-  for(let i=0;i<30;i++){const a=i*Math.PI*2/30, x=100+85*Math.cos(a), y=100+85*Math.sin(a);
-    s+= i%2? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" class="hat"/>` : `<path class="sol" d="M${x.toFixed(1)} ${(y-3.5).toFixed(1)} l3.5 3.5 l-3.5 3.5 l-3.5 -3.5Z"/>`;}
-  s+=`<circle cx="100" cy="100" r="77" class="ink"/><circle cx="100" cy="100" r="73" style="fill:#efe3ca;stroke:#6b1a1a;stroke-width:1"/>`;
-  s+= icon==='thronebig' ? throneSVG(.62,38,22) : `<g transform="translate(40,40) scale(1.2)">${ICON[icon]()}</g>`;
-  return s;
-}
-/* ================= ORNAMENTS ================= */
-function cornerSVG(){
-  let s='';
-  s+=`<path class="hat" d="M0 0 L46 0 A46 46 0 0 1 0 46Z"/>`;
-  s+=`<path class="ink" style="stroke-width:3" d="M0 54 A54 54 0 0 0 54 0"/><path class="ink" d="M0 94 A94 94 0 0 0 94 0"/><path class="thin" d="M0 100 A100 100 0 0 0 100 0"/>`;
-  for(let a=4;a<=86;a+=12.8){s+=`<path class="hat" transform="rotate(${a})" d="M56 0 C64 -9 82 -9 90 0 C82 9 64 9 56 0Z"/>`}
-  for(let a=10;a<=82;a+=12.8){s+=`<path class="hat" transform="rotate(${a})" d="M102 0 C116 -16 148 -14 160 0 C148 14 116 16 102 0Z"/><path class="thin" transform="rotate(${a})" d="M106 0 L154 0"/>`}
-  for(let a=4;a<=86;a+=12.8){s+=`<circle class="sol" cx="${(172*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(172*Math.sin(a*Math.PI/180)).toFixed(1)}" r="3"/>`}
-  // vines along edges
-  const vine=(flip)=>{let v=`<path class="ink" d="M150 14 C180 34 200 6 230 18 C250 26 262 14 285 22"/>`;
-    [[170,24,-40],[192,18,30],[214,12,-30],[240,22,35],[262,18,-35]].forEach(([x,y,r])=>v+=`<path class="hat" transform="translate(${x},${y}) rotate(${r})" d="M0 0 C4 -7 14 -7 18 0 C14 7 4 7 0 0Z"/>`);
-    v+=`<circle class="sol" cx="286" cy="22" r="3.4"/><circle class="sol" cx="226" cy="30" r="2.4"/>`;
-    return flip?`<g transform="matrix(0,1,1,0,0,0)">${v}</g>`:v;};
-  s+=vine(false)+vine(true);
-  return `<svg viewBox="0 0 300 300">${s}</svg>`;
-}
-function vineFrame(w,h){
-  const m=16; let s=`<rect x="${m}" y="${m}" width="${w-2*m}" height="${h-2*m}" class="ink" style="stroke-width:2.4"/><rect x="${m+12}" y="${m+12}" width="${w-2*m-24}" height="${h-2*m-24}" class="thin"/>`;
-  const edges=[[m+6,m+6,w-m-6,m+6],[w-m-6,m+6,w-m-6,h-m-6],[w-m-6,h-m-6,m+6,h-m-6],[m+6,h-m-6,m+6,m+6]];
-  edges.forEach(([x1,y1,x2,y2])=>{const L=Math.hypot(x2-x1,y2-y1),n=Math.max(4,Math.floor(L/30)),ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux,ang=Math.atan2(uy,ux)*180/Math.PI;
-    let d=`M${x1} ${y1}`;
-    for(let i=1;i<=n;i++){const t=i/n,px=x1+(x2-x1)*t,py=y1+(y2-y1)*t,ct=(i-.5)/n,sg=i%2?1:-1,cx=x1+(x2-x1)*ct+nx*7*sg,cy=y1+(y2-y1)*ct+ny*7*sg;d+=` Q${cx.toFixed(1)} ${cy.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}`;
-      if(i<n){const lx=px+nx*2*sg,ly=py+ny*2*sg;s+=`<path class="hat" transform="translate(${lx.toFixed(1)},${ly.toFixed(1)}) rotate(${(ang+(sg>0?-55:55)).toFixed(0)})" d="M0 0 C3 -5 10 -5 13 0 C10 5 3 5 0 0Z"/>`;}}
-    s+=`<path class="thin" style="stroke-width:1.4" d="${d}"/>`;});
-  [[m+6,m+6],[w-m-6,m+6],[w-m-6,h-m-6],[m+6,h-m-6]].forEach(([x,y])=>{for(let a=0;a<360;a+=45)s+=`<path class="hat" transform="translate(${x},${y}) rotate(${a})" d="M4 0 C7 -5 15 -5 17 0 C15 5 7 5 4 0Z"/>`;s+=`<circle cx="${x}" cy="${y}" r="5" class="sol"/>`;});
-  return `<svg class="frame" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${s}</svg>`;
-}
+  // Render crisp SVG mascots + click to switch to random expression!
+  const LUNA_MOODS = ['happy', 'curious', 'amazed', 'confused', 'panic', 'sleepy'];
+  const RIFKI_MOODS = ['excited', 'calm', 'focused', 'shocked', 'shush', 'empathetic'];
+  let lunaMood = 'happy', rifkiMood = 'excited';
 
-/* ================= DATA ================= */
-const PAIRS=[
- {o:'Kanuni Sultan Süleyman',oi:'kavuk',oh:'Padişah · 1520–1566',g:'Robert Baratheon',gi:'stag',gh:'Baratheon Hanedanı',theme:'Tahtın Sahibi',
-  pts:['<b>Zirvedeki adam:</b> Biri cihan imparatoru, diğeri Yedi Krallık\'ın kralı. Bütün oyun onların tahtı etrafında döner.',
-       '<b>Savaş meydanının efsanesi:</b> Mohaç ve Belgrad\'ı Süleyman aldı, Trident\'ı Robert kazandı. İkisi de kılıçla ün saldı.',
-       '<b>Aşk siyaseti şekillendirir:</b> Süleyman Hürrem\'e, Robert Lyanna\'ya tutkundu. Bu tutku sarayın dengesini değiştirdi.',
-       '<b>Gözünün önündeki entrika:</b> Sarayda dönen oyunları çoğu zaman en son onlar fark eder.'],
-  diff:'Fark: Süleyman "Kanuni" diye anılan bir yasa koyucuydu. Robert ise yönetmekten sıkılan, borç batağına düşmüş bir kraldı.',q:'"Kazanmak için savaştım, yönetmek için değil." · Robert'},
- {o:'Hafsa Valide Sultan',oi:'crescent',oh:'Padişahın Annesi',g:'Cersei Lannister',gi:'lioncrown',gh:'Lannister Hanedanı',theme:'Sarayın Gerçek Hâkimi',
-  pts:['<b>İplerin sahibi:</b> Resmî taht oğlunda ama haremin ve sarayın dengesi onun elinde.',
-       '<b>Önce hanedan:</b> Oğlunu ve soyunu korumak için her yolu meşru sayar.',
-       '<b>Gelin savaşları:</b> Valide ile Hürrem, Cersei ile Margaery. Gelen her yeni kadın bir tehdittir.',
-       '<b>Kraliçe Anne:</b> Unvanı ve otoritesi oğlunun tahtıyla birlikte doğar.'],
-  diff:'Fark: Hafsa Sultan sarayı dengede tutmaya çalışan bir figürdü. Cersei ise gücü için her şeyi yakmayı göze aldı.',q:'"Taht oyununu oynarsan ya kazanırsın ya ölürsün." · Cersei'},
- {o:'Hürrem Sultan',oi:'rose',oh:'Haseki Sultan',g:'Daenerys Targaryen',gi:'dragon',gh:'Targaryen Hanedanı',theme:'Küllerden Yükselen',
-  pts:['<b>Yabancı topraklarda sıfırdan:</b> Rutenya\'dan getirilen bir cariye ile sürgündeki bir prenses. İkisi de hiçbir şeyi olmadan başladı.',
-       '<b>Zincir Kıran:</b> Hürrem azat edilip padişahla nikâhlanan ilk cariye oldu. Dany de köleleri zincirlerinden kurtardı.',
-       '<b>Çocuklar = güç:</b> Hürrem\'in şehzadeleri, Dany\'nin ejderhaları. İkisinin de en büyük kozu.',
-       '<b>Korkusuz ve acımasız:</b> Önlerine çıkan düşmanlara karşı geri adım atmazlar.'],
-  diff:'Fark: Hürrem gücü saray içinden, diplomasi ve zekâyla kurdu. Dany ise orduyla ve ejderha ateşiyle fethetti.',q:'"Ben ejderhaların annesiyim." · Daenerys'},
- {o:'Mahidevran Sultan',oi:'tulip',oh:'Şehzade Mustafa\'nın Annesi',g:'Catelyn Stark',gi:'fish',gh:'Tully / Stark Hanedanı',theme:'Bir Annenin Yası',
-  pts:['<b>Eski düzen:</b> İlk eş ve meşru varisin annesi. Yeni gelen her şeye mesafeli.',
-       '<b>Hayatı oğlu:</b> Mahidevran Mustafa için, Catelyn Robb için yaşar ve oğlunun yanında sefere çıkar.',
-       '<b>Yabancıya soğukluk:</b> Mahidevran\'ın Hürrem\'e, Catelyn\'in Jon Snow\'a karşı tavrı.',
-       '<b>Trajik son:</b> İkisi de oğlunun ihanetle öldürülüşüne tanık oldu ve bundan sonra hiç eskisi gibi olmadı.'],
-  diff:'Fark: Mahidevran Mustafa\'dan sonra uzun yıllar Bursa\'da yaşadı. Catelyn ise Kızıl Düğün\'de oğluyla birlikte öldü.',q:'"Aile, Görev, Onur." · Tully sözü'},
- {o:'Pargalı İbrahim Paşa',oi:'seal',oh:'Sadrazam · 1523–1536',g:'Tywin Lannister',gi:'lion',gh:'Kralın Eli',theme:'Tahtın Arkasındaki Akıl',
-  pts:['<b>İkinci adam:</b> Sadrazam ile Kralın Eli. Devleti fiilen yöneten kişi.',
-       '<b>Usta stratejist:</b> Savaş meydanında da diplomasi masasında da rakipsiz.',
-       '<b>Güç ve gurur:</b> İbrahim kendine "Serasker Sultan" dedi, Tywin kendini krallardan üstün gördü. Kibir ikisini de yaktı.',
-       '<b>Sonu içeriden geldi:</b> İbrahim, padişahın emriyle sarayda boğuldu. Tywin\'i kendi oğlu Tyrion öldürdü.'],
-  diff:'Fark: İbrahim devşirme bir köleyken yükseldi. Tywin ise Westeros\'un en zengin soylu ailesinde doğdu.',q:'"Bir Lannister borcunu her zaman öder." · Tywin'}
-];
-const NAMES=[ // [ottoman, got, role]
- ['Süleyman','Robert','Padişah ↔ Kral'],['Valide Sultan','Cersei','Saray hâkimi'],['Hürrem','Daenerys','Yükselen kraliçe'],['Mahidevran','Catelyn','Yaslı anne'],
- ['Pargalı İbrahim','Tywin','Sadrazam ↔ El'],['Mustafa','Robb','İhanete uğrayan varis'],['Cihangir','Tyrion','Zeki ve hor görülen'],['Mehmet','Jaime','Altın çocuk'],
- ['Sümbül Ağa','Varys','Fısıltıların efendisi'],['Rüstem Paşa','Littlefinger','Kaos bir merdiven']];
-
-/* ================= BUILD ================= */
-document.querySelectorAll('.corner').forEach(c=>c.innerHTML=cornerSVG());
-document.getElementById('cover-medal').innerHTML=`<g transform="scale(2.1)">${medalSVG('thronebig')}</g>`;
-document.querySelectorAll('svg[data-icon]').forEach(s=>{const k=s.dataset.icon; s.innerHTML= k==='thronebig'? throneSVG(1,0,30): ICON[k]();});
-document.querySelectorAll('svg[data-medal]').forEach(s=>s.innerHTML=medalSVG(s.dataset.medal));
-// pair slides
-document.querySelectorAll('.slide.pair').forEach(sl=>{const p=PAIRS[+sl.dataset.pair];
-  sl.innerHTML=`<div class="corner sm c-tl"></div><div class="corner sm c-br"></div>
-  <h2 class="title">${['Süleyman','Valide Sultan','Hürrem','Mahidevran','İbrahim'][+sl.dataset.pair]} <span style="font-size:.6em">⚔</span> ${p.g.split(' ')[0]}<small>${p.theme}</small></h2>
-  <div class="medwrap l"><svg class="medal" viewBox="0 0 200 200">${medalSVG(p.oi)}</svg><div class="nm">${p.o}</div><div class="hs">${p.oh}</div></div>
-  <div class="mid"><ul>${p.pts.map(t=>`<li class="frag">${t}</li>`).join('')}</ul><div class="diff frag">${p.diff}</div></div>
-  <div class="medwrap r"><svg class="medal" viewBox="0 0 200 200">${medalSVG(p.gi)}</svg><div class="nm">${p.g}</div><div class="hs">${p.gh}</div></div>
-  <div class="quote">${p.q}</div>`;
-  sl.querySelectorAll('.corner').forEach(c=>c.innerHTML=cornerSVG());
-});
-// flip cards: frames + click
-document.querySelectorAll('.flip').forEach(f=>{const w=parseInt(f.style.width),h=parseInt(f.style.height);
-  f.querySelectorAll('.face').forEach(fc=>fc.insertAdjacentHTML('afterbegin',vineFrame(w,h)));
-  f.addEventListener('click',()=>f.classList.toggle('on'));});
-document.getElementById('netpanel').insertAdjacentHTML('afterbegin',vineFrame(380,460));
-// "next" hint on slides whose bullets are still hidden
-document.querySelectorAll('.slide').forEach(s=>{if(s.querySelector('.frag'))s.insertAdjacentHTML('beforeend','<div class="fraghint">→ tuşu ile maddeler açılır</div>')});
-
-/* ---- pyramid ---- */
-(function(){const svg=document.getElementById('pyr');
-  const tiers=[['PADİŞAH','Demir Taht\'taki Kral'],['VALİDE & HASEKİ SULTAN','Kraliçe Anne & Kraliçe'],['SADRAZAM & VEZİRLER','Kralın Eli & Küçük Konsey'],['HAREM AĞALARI & SARAY HALKI','Fısıltılar Efendisi & Saray Halkı']];
-  const top=10,H=140,cx=490;let s='';
-  tiers.forEach((t,i)=>{const y1=top+i*(H+6),y2=y1+H,w1=110+i*230,w2=110+(i+1)*230;
-    s+=`<g class="tier" data-i="${i}"><path d="M${cx-w1/2} ${y1} L${cx+w1/2} ${y1} L${cx+w2/2} ${y2} L${cx-w2/2} ${y2}Z" fill="url(#hatch)" stroke="#6b1a1a" stroke-width="2.5" style="fill:rgba(243,233,214,.85)"/>
-      <path d="M${cx-w1/2+10} ${y1+8} L${cx+w1/2-10} ${y1+8} L${cx+w2/2-12} ${y2-8} L${cx-w2/2+12} ${y2-8}Z" fill="none" stroke="#6b1a1a" stroke-width="1"/>
-      <text class="ott" x="${cx}" y="${y1+(i?62:78)}" font-size="${i?26:22}">${t[0]}</text>
-      <text class="got" x="${cx}" y="${y1+(i?102:110)}" font-size="${i?24:17}" font-style="italic" style="font-family:Alegreya,serif;font-weight:500">${i?'↔ '+t[1]:'↔ Kral'}</text></g>`;});
-  svg.innerHTML=s;
-  svg.querySelectorAll('.tier').forEach(g=>g.addEventListener('click',()=>g.classList.toggle('on')));
-})();
-
-/* ---- match game ---- */
-const Game=(function(){
-  const L=document.querySelector('#game .col.l'),R=document.querySelector('#game .col.r'),lines=document.getElementById('lines');
-  let sel=null,score=0;
-  function build(){L.innerHTML='';R.innerHTML='';lines.innerHTML='';score=0;sel=null;upd();
-    NAMES.forEach((n,i)=>L.insertAdjacentHTML('beforeend',`<div class="chip" data-i="${i}">${n[0]}</div>`));
-    const order=NAMES.map((_,i)=>i).sort(()=>Math.random()-.5);
-    order.forEach(i=>R.insertAdjacentHTML('beforeend',`<div class="chip" data-i="${i}">${NAMES[i][1]}</div>`));
-    L.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.classList.contains('ok'))return;L.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');sel=c;});
-    R.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.classList.contains('ok')||!sel)return;
-      if(c.dataset.i===sel.dataset.i){match(sel,c);sel=null;}else{[c,sel].forEach(x=>{x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad')});}});
+  function pickOther(list, current) {
+    const others = list.filter(m => m !== current);
+    return others[Math.floor(Math.random() * others.length)];
   }
-  function match(a,b){a.classList.remove('sel');a.classList.add('ok');b.classList.add('ok');score++;upd();drawLine(a,b);if(score===10)toast('Muhteşem! Hepsini bildiniz. Demir Taht sizin! 👑');}
-  function drawLine(a,b){const g=document.getElementById('game').getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
-    const x1=(ra.right-g.left)/SCALE,y1=(ra.top+ra.height/2-g.top)/SCALE,x2=(rb.left-g.left)/SCALE,y2=(rb.top+rb.height/2-g.top)/SCALE;
-    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
-    p.setAttribute('d',`M${x1} ${y1} C${x1+140} ${y1} ${x2-140} ${y2} ${x2} ${y2}`);p.setAttribute('fill','none');p.setAttribute('stroke','#6b1a1a');p.setAttribute('stroke-width','2');p.setAttribute('stroke-dasharray','6 5');lines.appendChild(p);}
-  function upd(){document.getElementById('gscore').textContent=score;}
-  document.getElementById('greset').onclick=build;
-  document.getElementById('greveal').onclick=()=>{L.querySelectorAll('.chip:not(.ok)').forEach(a=>{const b=R.querySelector(`.chip[data-i="${a.dataset.i}"]`);match(a,b);});};
-  build();return{build};
-})();
+  function triggerPop(el) {
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
 
-/* ---- network ---- */
-(function(){const svg=document.getElementById('net');
-  const pos=[[550,215],[550,62],[315,250],[790,250],[890,95],[780,470],[520,520],[290,470],[110,140],[120,360]];
-  const E=[[1,0,'oğlu'],[0,2,'eşi'],[0,3,'eşi'],[0,4,'can dostu'],[3,5,'annesi'],[2,7,'annesi'],[2,6,'annesi'],[0,5,'babası'],[1,2,'gerilim'],[2,4,'rakip'],
-           [2,9,'müttefik'],[9,5,'düşman'],[8,2,'sırdaş'],[5,6,'kardeş sevgisi'],[8,1,'hizmet'],[4,1,'saygı']];
-  const INFO=[
-   ['Kanuni Sultan Süleyman','Robert Baratheon','Herkesin etrafında döndüğü taht. Aşkı ve öfkesi sarayın kaderini belirler.'],
-   ['Hafsa Valide Sultan','Cersei Lannister','Haremin hâkimi. Hürrem\'le gerilimi, Cersei ile Margaery\'nin rekabetini hatırlatır.'],
-   ['Hürrem Sultan','Daenerys Targaryen','Cariyelikten Haseki Sultan\'lığa yükseldi. Ağın en çok bağlantıya sahip düğümü.'],
-   ['Mahidevran Sultan','Catelyn Stark','Mustafa\'nın annesi. Oğlunu kaybetmenin acısını yaşayan anne.'],
-   ['Pargalı İbrahim Paşa','Tywin Lannister','Padişahın en yakını, devletin beyni. Hürrem\'le rekabeti onu sona götürdü.'],
-   ['Şehzade Mustafa','Robb Stark','Halkın sevdiği varis. Rüstem\'in entrikasıyla 1553\'te idam edildi.'],
-   ['Şehzade Cihangir','Tyrion Lannister','Ağabeyi Mustafa\'yı çok severdi. Onun ölümünden kısa süre sonra öldü.'],
-   ['Şehzade Mehmet','Jaime Lannister','Babasının gözdesi. 1543\'te genç yaşta öldü.'],
-   ['Sümbül Ağa','Lord Varys','Haremin kulakları. Hürrem\'in sırlarını taşır.'],
-   ['Rüstem Paşa','Petyr Baelish','Hürrem\'in damadı ve müttefiki. Mustafa\'ya karşı kurulan oyunun mimarı.']];
-  let s='';
-  E.forEach(([a,b,t],i)=>{const [x1,y1]=pos[a],[x2,y2]=pos[b];s+=`<g class="edge" data-a="${a}" data-b="${b}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2-6}">${t}</text></g>`;});
-  pos.forEach(([x,y],i)=>{s+=`<g class="node" data-i="${i}" transform="translate(${x},${y})"><circle class="bg" r="60"/><circle r="53" fill="none" stroke="#6b1a1a" stroke-width="1" stroke-dasharray="3 3"/><text class="nt" y="6"></text></g>`;});
-  svg.innerHTML=s;
-  let west=false;
-  const fit=()=>svg.querySelectorAll('.node').forEach(n=>{const t=n.querySelector('.nt'),name=NAMES[+n.dataset.i][west?1:0],w=name.split(' ');
-    t.setAttribute('font-size',name.length>10&&w.length<2?14:16);
-    t.innerHTML=w.length>1?`<tspan x="0" dy="-4">${w[0]}</tspan><tspan x="0" dy="19">${w.slice(1).join(' ')}</tspan>`:`<tspan x="0">${name}</tspan>`;});
-  fit();
-  svg.querySelectorAll('.node').forEach(n=>n.addEventListener('click',()=>{const i=+n.dataset.i;
-    svg.querySelectorAll('.node').forEach(m=>{m.classList.remove('hl');m.classList.add('dim')});n.classList.add('hl');n.classList.remove('dim');
-    svg.querySelectorAll('.edge').forEach(e=>{const on=+e.dataset.a===i||+e.dataset.b===i;e.classList.toggle('hl',on);e.classList.toggle('dim',!on);
-      if(on){const o=+e.dataset.a===i?+e.dataset.b:+e.dataset.a;svg.querySelector(`.node[data-i="${o}"]`).classList.remove('dim');}});
-    document.getElementById('np-h').textContent=west?INFO[i][1]:INFO[i][0];
-    document.getElementById('np-p').innerHTML=`<i>${west?INFO[i][0]:INFO[i][1]}</i> ile eşleşir.<br><br>${INFO[i][2]}`;}));
-  svg.addEventListener('click',e=>{if(e.target===svg){svg.querySelectorAll('.node,.edge').forEach(m=>m.classList.remove('hl','dim'));}});
-  const tg=document.getElementById('wtoggle');
-  tg.addEventListener('click',()=>{west=!west;tg.classList.toggle('on',west);
-    svg.querySelectorAll('.nt').forEach(t=>t.style.opacity=0);setTimeout(()=>{fit();svg.querySelectorAll('.nt').forEach(t=>t.style.opacity=1)},350);});
-})();
+  const slotLuna = document.getElementById('slot-luna');
+  const slotRifki = document.getElementById('slot-rifki');
 
-/* ---- quiz ---- */
-(function(){const box=document.getElementById('quiz');
-  const Q=[
-   ['"Taht oyununu oynarsan ya kazanırsın ya ölürsün." Bu sözün sahibi kimin Westeros ikizi?',['Hürrem Sultan','Valide Sultan','Mahidevran Sultan','Mihrimah Sultan'],1,'Söz Cersei\'nin. Cersei de bizim Valide Sultan\'ımız!'],
-   ['Şehzade Mustafa\'nın 1553\'te çadırda öldürülmesi hangi GoT sahnesine benzetilir?',['Kızıl Düğün','Kara Su Savaşı','Piçler Savaşı','Mor Düğün'],0,'Kızıl Düğün: Robb Stark da güvendiği yerde ihanete uğradı.'],
-   ['"Kaos bir merdivendir." Topkapı\'da bu felsefeyle yaşayan kim olurdu?',['Sümbül Ağa','Pargalı İbrahim','Rüstem Paşa','Şehzade Cihangir'],2,'Rüstem Paşa = Littlefinger. Kaosu basamak yaparak tırmandı.'],
-   ['Hangi karakter adını bir çiçekten alır?',['Mahidevran','Sümbül Ağa','Rüstem Paşa','Hürrem'],1,'Sümbül çiçeği. Westeros\'taki ikizi Varys ise "küçük kuşlarını" yollar.'],
-   ['Pargalı İbrahim Westeros\'ta olsaydı unvanı ne olurdu?',['Lord Komutan','Usta (Maester)','Kralın Eli','Fısıltılar Efendisi'],2,'Kralın Eli. Tıpkı Tywin gibi devleti fiilen o yönetti.']];
-  let i=0,score=0;
-  function show(){if(i>=Q.length){box.innerHTML=`<div class="qn">SONUÇ</div><div class="big">${score}/${Q.length}</div><div class="q">${score>=4?'Demir Taht\'a layıksınız! 👑':score>=2?'Küçük Konsey\'e alındınız. Fena değil!':'Kış geliyor… Biraz daha izlemelisiniz 😄'}</div><button class="btn" id="qre">Tekrar Oyna</button>`;
-      document.getElementById('qre').onclick=()=>{i=0;score=0;show()};return;}
-    const [q,o,a,fb]=Q[i];
-    box.innerHTML=`<div class="qn">SORU ${i+1} / ${Q.length} · PUAN ${score}</div><div class="q">${q}</div><div class="opts">${o.map((x,k)=>`<div class="opt" data-k="${k}">${x}</div>`).join('')}</div><div class="fb"></div>`;
-    let done=false;
-    box.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{if(done)return;done=true;const k=+el.dataset.k;
-      box.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.k===a)x.classList.add('ok');else if(x===el)x.classList.add('no')});
-      if(k===a)score++;
-      box.querySelector('.fb').innerHTML=(k===a?'✔ Doğru! ':'✘ Yanlış. ')+fb+'<br><button class="btn" id="qn">Sonraki ›</button>';
-      document.getElementById('qn').onclick=()=>{i++;show()};});}
-  show();
-})();
+  function renderLuna(mood) {
+    if (window.SmokinKedi) {
+      slotLuna.innerHTML = SmokinKedi.render({ mode: 'closeup', mood, width: 120 });
+    }
+  }
+  function renderRifki(mood) {
+    if (window.DefterBot) {
+      slotRifki.innerHTML = DefterBot.render({ mode: 'closeup', mood, width: 120 });
+    }
+  }
 
-/* ---- end slide ---- */
-document.getElementById('valarSay').onclick=()=>document.getElementById('valarAns').classList.toggle('on');
-document.getElementById('winterBtn').onclick=()=>{const on=document.getElementById('stage').classList.toggle('winter');Snow.on=on;};
+  renderLuna(lunaMood);
+  renderRifki(rifkiMood);
 
-/* ---- particles ---- */
-function particles(canvas,opts){const c=canvas,x=c.getContext('2d');c.width=1600;c.height=900;
-  const N=opts.n,ps=[];for(let i=0;i<N;i++)ps.push(seed({},true));
-  function seed(p,init){p.x=Math.random()*1600;p.y=init?Math.random()*900:(opts.up?910:-10);p.r=opts.r[0]+Math.random()*(opts.r[1]-opts.r[0]);p.vy=(opts.up?-1:1)*(.3+Math.random()*opts.sp);p.vx=(Math.random()-.5)*.5;p.a=.25+Math.random()*.5;p.ph=Math.random()*6;return p}
-  const st={on:opts.always};
-  (function loop(){requestAnimationFrame(loop);if(!canvas.closest('.slide').classList.contains('active'))return;x.clearRect(0,0,1600,900);if(!st.on)return;
-    ps.forEach(p=>{p.ph+=.02;p.x+=p.vx+Math.sin(p.ph)*.3;p.y+=p.vy;if(p.y<-20||p.y>920)seed(p);x.globalAlpha=p.a;x.fillStyle=opts.color;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();});})();
-  return st;}
-particles(document.getElementById('ash'),{n:70,r:[.8,2.6],sp:.6,up:true,color:'#7a2a1f',always:true});
-const Snow=particles(document.getElementById('snow'),{n:160,r:[1.2,4],sp:1.2,up:false,color:'#9fb2c4',always:false});
+  function flipLuna() {
+    lunaMood = pickOther(LUNA_MOODS, lunaMood);
+    renderLuna(lunaMood);
+    triggerPop(slotLuna);
+  }
+  function flipRifki() {
+    rifkiMood = pickOther(RIFKI_MOODS, rifkiMood);
+    renderRifki(rifkiMood);
+    triggerPop(slotRifki);
+  }
 
-/* ================= DECK ENGINE ================= */
-let SCALE=1;const stage=document.getElementById('stage');
-function fitStage(){SCALE=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${SCALE})`;}
-addEventListener('resize',fitStage);fitStage();
-const slides=[...document.querySelectorAll('.slide')];let cur=0;
-const dots=document.getElementById('dots');
-slides.forEach((s,i)=>{const d=document.createElement('div');d.className='dot';d.title=(i+1)+'. '+s.dataset.title;d.onclick=e=>{e.stopPropagation();go(i)};dots.appendChild(d)});
-function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
-  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));document.getElementById('counter').textContent=`${cur+1} / ${slides.length}`;
-  history.replaceState(null,'','#'+(cur+1));}
-function next(){const f=slides[cur].querySelector('.frag:not(.shown)');if(f){f.classList.add('shown');return}go(cur+1)}
-function prev(){const sh=[...slides[cur].querySelectorAll('.frag.shown')];if(sh.length){sh[sh.length-1].classList.remove('shown');return}go(cur-1)}
-document.getElementById('nextA').onclick=next;document.getElementById('prevA').onclick=prev;
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
-  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
-  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
-  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
-  else if(e.key==='f'||e.key==='F')toggleFS();else if(e.key==='m'||e.key==='M')Music.toggle();
-  else if(e.key==='a'||e.key==='A'){slides[cur].querySelectorAll('.frag').forEach(f=>f.classList.add('shown'))}});
-function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();}
-document.getElementById('fsBtn').onclick=e=>{e.stopPropagation();toggleFS()};
-let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4200)}
-// touch swipe
-let tx0=null;addEventListener('touchstart',e=>tx0=e.touches[0].clientX);addEventListener('touchend',e=>{if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>60)(dx<0?next:prev)();tx0=null});
-go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
-if(location.search.includes('all'))document.querySelectorAll('.frag').forEach(f=>f.classList.add('shown'));
+  slotLuna.addEventListener('click', flipLuna);
+  slotLuna.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipLuna(); } });
+  slotRifki.addEventListener('click', flipRifki);
+  slotRifki.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipRifki(); } });
 
-/* ================= MUSIC ================= */
-const YTID='s7L2PVdrb_8'; // Official Opening Credits: Game of Thrones (HBO)
-const Music={on:false,mode:null,yt:null,ytReady:false,userOff:false,
-  audio:document.getElementById('bgm'),
-  vol(){return document.getElementById('vol').value/100},
-  start(){this.on=true;this.ui();
-    if(this.audio.dataset.bad!=='1'){this.audio.volume=this.vol();this.audio.play().then(()=>{this.mode='audio'}).catch(()=>{this.audio.dataset.bad='1';this.startYT()});}
-    else this.startYT();},
-  stop(){this.on=false;this.audio.pause();if(this.yt&&this.ytReady)this.yt.pauseVideo();this.ui();},
-  toggle(){this.on?(this.userOff=true,this.stop()):(this.userOff=false,this.start())},
-  startYT(){this.mode='yt';
-    if(location.protocol==='file:')toast('İpucu: YouTube müziği için "SUNUMU-BASLAT.bat" ile açın veya klasöre got-theme.mp3 koyun.');
-    if(this.yt&&this.ytReady){this.yt.setVolume(this.vol()*100);this.yt.playVideo();return}
-    if(window.YT&&window.YT.Player){this.mkYT();return}
-    window.onYouTubeIframeAPIReady=()=>this.mkYT();
-    if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('YouTube yüklenemedi (internet yok?). 🎵 menüsünden mp3 seçin.');document.head.appendChild(s);}},
-  mkYT(){if(this.yt)return;this.yt=new YT.Player('ytbox',{width:200,height:120,videoId:YTID,
-    playerVars:{autoplay:1,loop:1,playlist:YTID,controls:0,playsinline:1,start:2},
-    events:{onReady:e=>{this.ytReady=true;e.target.setVolume(this.vol()*100);if(this.on)e.target.playVideo();},
-            onError:()=>toast('YouTube videosu bu ortamda oynatılamadı. 🎵 menüsünden mp3 seçin veya klasöre got-theme.mp3 koyun.')}});},
-  ui(){const b=document.getElementById('musicBtn');b.classList.toggle('playing',this.on);document.getElementById('musicLbl').textContent=this.on?'Çalıyor':'Müzik';}
-};
-Music.audio.addEventListener('error',()=>{Music.audio.dataset.bad='1';if(Music.on&&Music.mode!=='yt')Music.startYT();});
-document.getElementById('musicBtn').onclick=e=>{e.stopPropagation();document.getElementById('musicpanel').classList.toggle('on');if(!Music.on){Music.userOff=false;Music.start();}};
-document.getElementById('vol').oninput=()=>{Music.audio.volume=Music.vol();if(Music.yt&&Music.ytReady)Music.yt.setVolume(Music.vol()*100)};
-document.getElementById('pickBtn').onclick=()=>document.getElementById('filePick').click();
-document.getElementById('filePick').onchange=e=>{const f=e.target.files[0];if(!f)return;if(Music.yt&&Music.ytReady)Music.yt.pauseVideo();
-  Music.audio.src=URL.createObjectURL(f);Music.audio.dataset.bad='0';Music.mode='audio';Music.audio.volume=Music.vol();Music.audio.play();Music.on=true;Music.ui();toast('♫ '+f.name);};
-document.getElementById('ytBtn').onclick=()=>{Music.audio.pause();Music.on=true;Music.ui();Music.startYT();};
-// start music on first interaction (browsers block autoplay before that)
-function firstTouch(e){removeEventListener('pointerdown',firstTouch,true);removeEventListener('keydown',firstTouch,true);
-  if(e.target&&e.target.closest&&e.target.closest('#musicBtn,#musicpanel'))return; if(e.key==='m'||e.key==='M')return;
-  if(!Music.on&&!Music.userOff)Music.start();}
-addEventListener('pointerdown',firstTouch,true);addEventListener('keydown',firstTouch,true);
+  // Category filter tabs
+  const tabs = document.querySelectorAll('.tab');
+  const sections = document.querySelectorAll('section[data-cat]');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const f = tab.dataset.filter;
+      sections.forEach(sec => {
+        sec.classList.toggle('hidden', f !== 'all' && sec.dataset.cat !== f);
+      });
+    });
+  });
+
+  // Copy prompt buttons
+  const toast = document.getElementById('toast');
+  async function copyFrom(elId) {
+    const txt = document.getElementById(elId).innerText;
+    try {
+      await navigator.clipboard.writeText(txt);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+  document.getElementById('copy-prompt-btn').addEventListener('click', () => copyFrom('prompt-text'));
+  document.getElementById('copy-prompt-b4').addEventListener('click', () => copyFrom('prompt-text-b4'));
 </script>
 </body>
 </html>
